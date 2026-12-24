@@ -41,6 +41,60 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes verbumIntroMark {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes verbumIntroRule {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes verbumIntroCaption {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.verbum-intro-mark {
+  animation: verbumIntroMark 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.verbum-intro-rule {
+  animation: verbumIntroRule 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  transform-origin: center;
+}
+
+.verbum-intro-caption {
+  animation: verbumIntroCaption 420ms ease-out 260ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verbum-intro-mark,
+  .verbum-intro-rule,
+  .verbum-intro-caption {
+    animation: none !important;
+  }
+}
+
 @media print {
   header,
   nav,

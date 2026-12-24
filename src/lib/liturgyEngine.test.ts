@@ -11,6 +11,8 @@ import {
   extractJaculatoriasFromEuchology,
   formatIsoDate,
   formatPreparationAsText,
+  getJaculatoriaMomentForHour,
+  orderJaculatoriasByTime,
 } from './liturgyEngine';
 
 test('computeEasterSunday calculates known Easter dates accurately', () => {
@@ -102,6 +104,21 @@ test('extractJaculatoriasFromEuchology returns four moment-tagged prayers', () =
     jaculatorias.map((j) => j.moment),
     ['Mañana', 'Mediodía', 'Tarde', 'Noche']
   );
+
+  assert.equal(getJaculatoriaMomentForHour(8), 'Mañana');
+  assert.equal(getJaculatoriaMomentForHour(13), 'Mediodía');
+  assert.equal(getJaculatoriaMomentForHour(17), 'Tarde');
+  assert.equal(getJaculatoriaMomentForHour(22), 'Noche');
+  assert.equal(getJaculatoriaMomentForHour(2), 'Noche');
+
+  const afternoon = new Date(2026, 11, 23, 18, 0, 0);
+  assert.deepEqual(
+    orderJaculatoriasByTime(jaculatorias, afternoon).map((j) => j.moment),
+    ['Tarde', 'Noche', 'Mañana', 'Mediodía']
+  );
+
+  const night = new Date(2026, 11, 23, 21, 30, 0);
+  assert.equal(orderJaculatoriasByTime(jaculatorias, night)[0].moment, 'Noche');
 });
 
 test('adaptMonicionesLocally adapts to aniversario sacerdotal and custom context', () => {

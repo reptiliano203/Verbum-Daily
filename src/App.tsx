@@ -7,6 +7,7 @@ import {
   buildEuchologyForDay,
   buildHourPreparation,
   formatIsoDate,
+  orderJaculatoriasByTime,
   selectSacredArtworkForDay,
 } from './lib/liturgyEngine';
 import { mergeSantoralLists } from './lib/santoralParser';
@@ -49,6 +50,7 @@ import { MonicionesSection } from './components/MonicionesSection';
 import { RitualesSection } from './components/RitualesSection';
 import { NewsSection } from './components/NewsSection';
 import { VerbumLogo } from './components/VerbumLogo';
+import { VerbumIntro } from './components/VerbumIntro';
 
 async function readJsonSafe<T>(res: Response): Promise<T | null> {
   try {
@@ -59,8 +61,6 @@ async function readJsonSafe<T>(res: Response): Promise<T | null> {
     return null;
   }
 }
-
-const STORAGE_KEY_JAC = 'seminarista_al_dia_jaculatoria_v1';
 
 const VALID_ROUTES: AppRoute[] = [
   'inicio',
@@ -155,14 +155,18 @@ export default function App() {
   const [customPreces, setCustomPreces] = useState<string[]>(hourPrep.preces.intentions);
   const [customNotes, setCustomNotes] = useState<string>('');
 
-  // Jaculatoria state
-  const [selectedJacId, setSelectedJacId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY_JAC) || 'jac-1';
-    } catch {
-      return 'jac-1';
-    }
-  });
+  // Current hour (drives which jaculatoria appears first automatically)
+  const [currentHour, setCurrentHour] = useState<number>(() => new Date().getHours());
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = new Date().getHours();
+      setCurrentHour((prev) => (prev === next ? prev : next));
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Jaculatoria state (defaults to time-of-day prayer; manual override lasts for this visit)
+  const [selectedJacId, setSelectedJacId] = useState<string | null>(null);
   const [heroJacCopied, setHeroJacCopied] = useState(false);
   const [listJacCopiedId, setListJacCopiedId] = useState<string | null>(null);
 
@@ -669,21 +673,24 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentRoute]);
 
+  const orderedJaculatorias = useMemo(() => {
+    const ref = new Date();
+    ref.setHours(currentHour, 0, 0, 0);
+    return orderJaculatoriasByTime(bundle.jaculatorias, ref);
+  }, [bundle.jaculatorias, currentHour]);
+
   const activeJaculatoria =
-    bundle.jaculatorias.find((j) => j.id === selectedJacId) ?? bundle.jaculatorias[0];
+    (selectedJacId
+      ? orderedJaculatorias.find((j) => j.id === selectedJacId)
+      : undefined) ?? orderedJaculatorias[0];
 
   const handleSelectJaculatoria = (id: string) => {
     setSelectedJacId(id);
-    try {
-      localStorage.setItem(STORAGE_KEY_JAC, id);
-    } catch {
-      // ignore storage quota errors
-    }
   };
 
   const handleCycleJaculatoria = () => {
-    const idx = bundle.jaculatorias.findIndex((j) => j.id === activeJaculatoria.id);
-    const next = bundle.jaculatorias[(idx + 1) % bundle.jaculatorias.length];
+    const idx = orderedJaculatorias.findIndex((j) => j.id === activeJaculatoria.id);
+    const next = orderedJaculatorias[(idx + 1) % orderedJaculatorias.length];
     handleSelectJaculatoria(next.id);
   };
 
@@ -904,6 +911,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[#1C1815]">
+      <VerbumIntro subtitle={bundle.day.formattedDate} />
       <Header
         currentRoute={currentRoute}
         onNavigate={navigateTo}
@@ -1068,7 +1076,7 @@ export default function App() {
             onGenerateAiReflections={handleGenerateAiReflections}
             reflectionsLoading={reflectionsLoading}
             reflectionsError={reflectionsError}
-            jaculatorias={bundle.jaculatorias}
+            jaculatorias={orderedJaculatorias}
             selectedJaculatoriaId={activeJaculatoria.id}
             onSelectJaculatoria={handleSelectJaculatoria}
             onCopyJaculatoriaText={handleCopyListJaculatoria}

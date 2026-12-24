@@ -667,6 +667,29 @@ export function extractJaculatoriasFromEuchology(
   ];
 }
 
+export function getJaculatoriaMomentForHour(
+  hour: number
+): JaculatoriaOption['moment'] {
+  if (hour >= 5 && hour < 12) return 'Mañana';
+  if (hour >= 12 && hour < 16) return 'Mediodía';
+  if (hour >= 16 && hour < 20) return 'Tarde';
+  return 'Noche';
+}
+
+export function orderJaculatoriasByTime(
+  jaculatorias: JaculatoriaOption[],
+  now: Date = new Date()
+): JaculatoriaOption[] {
+  if (jaculatorias.length <= 1) return jaculatorias;
+  const targetMoment = getJaculatoriaMomentForHour(now.getHours());
+  const startIdx = jaculatorias.findIndex((j) => j.moment === targetMoment);
+  if (startIdx <= 0) return jaculatorias;
+  return [
+    ...jaculatorias.slice(startIdx),
+    ...jaculatorias.slice(0, startIdx),
+  ];
+}
+
 export function buildDailySantoral(day: LiturgicalDayInfo): SaintEntry[] {
   const mmdd = day.date.slice(5);
 
