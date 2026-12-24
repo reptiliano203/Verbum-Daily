@@ -28,6 +28,8 @@ import {
   sanitizeFilenameSlug,
   triggerBlobDownload,
 } from '../lib/downloadHelper';
+import { SectionBackdrop } from './SectionBackdrop';
+import breviaryBg from '../assets/images/bg_breviary_parchment_1798093269334.jpg';
 
 interface LiturgyHoursWorkbenchProps {
   day: LiturgicalDayInfo;
@@ -46,8 +48,6 @@ interface LiturgyHoursWorkbenchProps {
   euchology: EuchologySet;
   customPreces: string[];
   onUpdatePreces: (preces: string[]) => void;
-  customNotes: string;
-  onUpdateNotes: (notes: string) => void;
   onCopySheet: () => void;
   sheetCopied: boolean;
   onBackHome: () => void;
@@ -89,8 +89,6 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
   euchology,
   customPreces,
   onUpdatePreces,
-  customNotes,
-  onUpdateNotes,
   onCopySheet,
   sheetCopied,
 }) => {
@@ -108,8 +106,8 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
   const handleDownloadHour = () => {
     const pdfBlob =
       showingLiveText && liveHourData
-        ? buildLiveLiturgyHourPdfBlob(day, '', liveHourData, customNotes)
-        : buildLiturgyHourPdfBlob(day, '', hourPrep, customPreces, customNotes);
+        ? buildLiveLiturgyHourPdfBlob(day, '', liveHourData, '')
+        : buildLiturgyHourPdfBlob(day, '', hourPrep, customPreces, '');
     const filename = `${sanitizeFilenameSlug(
       `${hourPrep.hourLabel}-${showingLiveText ? selectedSourceId : 'base'}-${day.date}`
     )}.pdf`;
@@ -132,15 +130,23 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
   };
 
   return (
-    <section id="liturgia" className="py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="liturgia"
+      className="relative isolate overflow-x-clip flex-1 w-full bg-[#EFE7D6]"
+    >
+      <SectionBackdrop
+        imageSrc={breviaryBg}
+        imageClassName="opacity-[0.58] saturate-[0.95]"
+        veilClassName="bg-gradient-to-b from-[#FAF7F0]/48 via-[#F4EEE1]/60 to-[#EBE2CE]/78"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Clean Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#DFD5C3]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 px-4 py-3 bg-[#FCFBF7]/90 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm">
           <div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1815] leading-tight">
+            <h1 className="font-serif text-3xl sm:text-[2.15rem] font-semibold text-[#1C1815] leading-tight">
               Liturgia de las Horas
             </h1>
-            <p className="mt-1 text-xs text-[#5A5046]">
+            <p className="mt-0.5 text-xs text-[#5A5046]">
               {day.formattedDate} · Semana {day.psalterWeek} del Salterio
             </p>
           </div>
@@ -177,7 +183,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
         </div>
 
         {/* Compact Controls Row: Source Segmented Control + Optional Intermedia Sub-hour */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div className="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3 py-1.5 bg-[#FCFBF7]/82 backdrop-blur-[2px] border border-[#DDD2BE] rounded-sm no-print">
           <div className="flex flex-wrap items-center gap-3">
             <div
               role="radiogroup"
@@ -278,10 +284,10 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           {/* Main Prayer Sheet */}
-          <div className="lg:col-span-8 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 sm:p-9">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DFD5C3]">
+          <div className="lg:col-span-8 bg-[#FCFBF7]/95 backdrop-blur-[2px] border border-[#D6C8B2] rounded-sm p-4 sm:p-6 shadow-[0_1px_4px_rgba(28,24,21,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#D6C8B2]">
               <div className="min-w-0">
                 <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1815] leading-tight">
                   {showingLiveText && liveHourData
@@ -514,8 +520,8 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
           </div>
 
           {/* Quiet Secondary Column */}
-          <aside className="lg:col-span-4 space-y-6">
-            <div className="bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5">
+          <aside className="lg:col-span-4 space-y-4">
+            <div className="bg-[#F9F4EB]/95 backdrop-blur-[2px] border border-[#D6C8B2] rounded-sm p-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                 Eucología del día
               </p>
@@ -543,7 +549,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
               </dl>
             </div>
 
-            <div className="bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 no-print">
+            <div className="bg-[#F9F4EB]/95 backdrop-blur-[2px] border border-[#D6C8B2] rounded-sm p-4 no-print">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                 Preces particulares
               </p>
@@ -584,24 +590,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
               </form>
             </div>
 
-            <div className="bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 no-print">
-              <label
-                htmlFor="liturgy-notes"
-                className="block text-xs font-semibold uppercase tracking-widest text-[#9E1C20]"
-              >
-                Notas
-              </label>
-              <textarea
-                id="liturgy-notes"
-                rows={3}
-                value={customNotes}
-                onChange={(e) => onUpdateNotes(e.target.value)}
-                placeholder="Tono, lectores, cantos…"
-                className="mt-2.5 w-full p-2.5 text-xs text-[#1C1815] bg-[#F8F5EE] border border-[#D4C7B2] rounded-sm focus:outline-none focus:border-[#9E1C20]"
-              />
-            </div>
-
-            <div className="bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 no-print">
+            <div className="bg-[#F9F4EB]/95 backdrop-blur-[2px] border border-[#D6C8B2] rounded-sm p-4 no-print">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                 Fuentes
               </p>

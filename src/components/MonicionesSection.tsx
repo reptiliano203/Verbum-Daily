@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Check, Copy, Download, Sparkles } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import type { LiturgicalDayInfo, MonicionesSet } from '../types/liturgy';
 import {
   buildMonicionesPdfBlob,
   sanitizeFilenameSlug,
   triggerBlobDownload,
 } from '../lib/downloadHelper';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface MonicionesSectionProps {
   day: LiturgicalDayInfo;
@@ -14,13 +15,9 @@ interface MonicionesSectionProps {
   onOccasionChange: (occasion: string) => void;
   onCustomContextChange: (ctx: string) => void;
   onAdaptLocal: () => void;
-  onAdaptWithAi: () => void;
   moniciones: MonicionesSet;
-  aiLoading: boolean;
-  aiError: string | null;
   monicionesCopied: boolean;
   onCopyMoniciones: () => void;
-  onBackHome: () => void;
 }
 
 const OCCASION_PRESETS = [
@@ -39,10 +36,7 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
   onOccasionChange,
   onCustomContextChange,
   onAdaptLocal,
-  onAdaptWithAi,
   moniciones,
-  aiLoading,
-  aiError,
   monicionesCopied,
   onCopyMoniciones,
 }) => {
@@ -58,22 +52,30 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
   };
 
   return (
-    <section id="moniciones" className="py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="pb-5 border-b border-[#DFD5C3]">
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1815] leading-tight">
+    <section
+      id="moniciones"
+      className="relative isolate overflow-x-clip flex-1 w-full bg-[#EFE7D6]"
+    >
+      <SectionBackdrop
+        imageSrc="/images/hero_liturgy_altar_1797355524288.jpg"
+        imageClassName="opacity-[0.52] saturate-[0.9]"
+        veilClassName="bg-gradient-to-b from-[#FAF7F0]/48 via-[#F4EEE1]/60 to-[#EBE2CE]/78"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="px-4 py-3 bg-[#FCFBF7]/90 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm">
+          <h1 className="font-serif text-3xl sm:text-[2.15rem] font-semibold text-[#1C1815] leading-tight">
             Moniciones
           </h1>
-          <p className="mt-1 text-xs text-[#5A5046]">{day.formattedDate}</p>
+          <p className="mt-0.5 text-xs text-[#5A5046]">{day.formattedDate}</p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           {/* Controls */}
-          <div className="lg:col-span-5 space-y-4 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5">
+          <div className="lg:col-span-4 space-y-3 bg-[#FCFBF7]/95 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm p-4 shadow-[0_1px_4px_rgba(28,24,21,0.06)]">
             <div>
               <label
                 htmlFor="monicion-occasion-select"
-                className="block text-xs font-medium text-[#9E1C20] mb-1.5"
+                className="block text-xs font-semibold text-[#9E1C20] mb-1"
               >
                 Motivo
               </label>
@@ -81,7 +83,7 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
                 id="monicion-occasion-select"
                 value={occasion}
                 onChange={(e) => onOccasionChange(e.target.value)}
-                className="w-full h-10 px-3 text-sm text-[#1C1815] bg-[#F8F5EE] border border-[#D4C7B2] rounded-sm focus:outline-none focus:border-[#9E1C20]"
+                className="w-full h-9 px-2.5 text-sm text-[#1C1815] bg-[#EFE9DC] border border-[#D4C7B2] rounded-sm focus:outline-none focus:border-[#9E1C20]"
               >
                 {OCCASION_PRESETS.map((preset) => (
                   <option key={preset} value={preset}>
@@ -94,7 +96,7 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
             <div>
               <label
                 htmlFor="monicion-custom-context"
-                className="block text-xs font-medium text-[#9E1C20] mb-1.5"
+                className="block text-xs font-semibold text-[#9E1C20] mb-1"
               >
                 Detalle (opcional)
               </label>
@@ -104,46 +106,30 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
                 value={customContext}
                 onChange={(e) => onCustomContextChange(e.target.value)}
                 placeholder="Ej. Fiesta patronal o aniversario"
-                className="w-full h-10 px-3 text-sm text-[#1C1815] bg-[#F8F5EE] border border-[#D4C7B2] rounded-sm focus:outline-none focus:border-[#9E1C20]"
+                className="w-full h-9 px-2.5 text-sm text-[#1C1815] bg-[#EFE9DC] border border-[#D4C7B2] rounded-sm focus:outline-none focus:border-[#9E1C20]"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={onAdaptLocal}
-                className="h-10 px-4 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+                className="h-9 px-4 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 Adaptar
               </button>
-
-              <button
-                type="button"
-                onClick={onAdaptWithAi}
-                disabled={aiLoading}
-                className="inline-flex items-center gap-1.5 h-10 px-4 text-xs font-medium text-[#1C1815] bg-[#F3EEE3] hover:bg-[#EAE1D0] border border-[#D4C7B2] rounded-sm transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#9E1C20]" />
-                <span>{aiLoading ? 'Redactando…' : 'Redactar'}</span>
-              </button>
             </div>
 
-            {aiError && (
-              <p role="alert" className="text-xs text-[#9E1C20]">
-                {aiError}
-              </p>
-            )}
-
             {moniciones.rubricTip && (
-              <p className="pt-3 border-t border-[#DFD5C3] text-xs text-[#5A5046] leading-relaxed">
+              <p className="pt-2.5 border-t border-[#DCD2BE] text-xs text-[#5A5046] leading-[1.35]">
                 {moniciones.rubricTip}
               </p>
             )}
           </div>
 
           {/* Output */}
-          <div className="lg:col-span-7 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DFD5C3]">
+          <div className="lg:col-span-8 bg-[#FCFBF7]/95 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm p-4 sm:p-6 shadow-[0_1px_4px_rgba(28,24,21,0.06)]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#DCD2BE]">
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1815]">
                 {moniciones.occasion}
               </h2>
@@ -152,7 +138,7 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
                 <button
                   type="button"
                   onClick={onCopyMoniciones}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#1C1815] bg-[#F3EEE3] border border-[#D4C7B2] hover:bg-[#EAE1D0] rounded-sm cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1C1815] bg-[#EFE9DC] border border-[#D4C7B2] hover:bg-[#E5DCC9] rounded-sm cursor-pointer whitespace-nowrap"
                 >
                   {monicionesCopied ? (
                     <Check className="w-3.5 h-3.5 text-[#2D5A36]" />
@@ -164,7 +150,7 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm cursor-pointer whitespace-nowrap"
                 >
                   {pdfDownloaded ? (
                     <Check className="w-3.5 h-3.5" />
@@ -176,30 +162,30 @@ export const MonicionesSection: React.FC<MonicionesSectionProps> = ({
               </div>
             </div>
 
-            <div className="mt-5 space-y-6 divide-y divide-[#DFD5C3]/70">
+            <div className="mt-3.5 space-y-4 divide-y divide-[#DFD5C3]">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                   Entrada
                 </h3>
-                <p className="mt-2 font-serif text-lg sm:text-xl text-[#1C1815] leading-relaxed">
+                <p className="mt-1 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-[1.35]">
                   {moniciones.entrada}
                 </p>
               </div>
 
-              <div className="pt-5">
+              <div className="pt-3.5">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                   Lecturas
                 </h3>
-                <p className="mt-2 font-serif text-lg sm:text-xl text-[#1C1815] leading-relaxed">
+                <p className="mt-1 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-[1.35]">
                   {moniciones.lecturas}
                 </p>
               </div>
 
-              <div className="pt-5">
+              <div className="pt-3.5">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                   Evangelio
                 </h3>
-                <p className="mt-2 font-serif text-lg sm:text-xl text-[#1C1815] leading-relaxed">
+                <p className="mt-1 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-[1.35]">
                   {moniciones.evangelio}
                 </p>
               </div>

@@ -641,27 +641,27 @@ export function extractJaculatoriasFromEuchology(
       id: 'jac-1',
       text:
         day.season === 'Adviento'
-          ? 'Ven, Señor Jesús; renueva en mí un corazón vigilante y humilde.'
-          : 'Señor, ordena hoy mis pasos en tu paz y fidelidad.',
+          ? 'Ven, Señor Jesús; abre mi corazón a tu luz y acompaña cada paso de este día.'
+          : 'Señor, bendice este nuevo día y haz de mi vida un reflejo de tu paz y caridad.',
       euchologySource: `Inspirada en la Oración Colecta (${euchology.cemReference})`,
       moment: 'Mañana',
     },
     {
       id: 'jac-2',
-      text: 'Acepta, Señor, la ofrenda pobre de mi estudio y mi servicio de hoy.',
+      text: 'En medio de mis trabajos y quehaceres, Señor, renueva mis fuerzas y enséñame a amar.',
       euchologySource: 'Inspirada en la Oración sobre las Ofrendas',
       moment: 'Mediodía',
     },
     {
       id: 'jac-3',
-      text: 'Purifica, Señor, mis fragilidades y prepárame para servirte con alegría.',
+      text: 'Quédate conmigo, Señor, al caer la tarde; fortalece mi fe y consuela a los que sufren.',
       euchologySource: 'Inspirada en la Oración después de la Comunión',
       moment: 'Tarde',
     },
     {
       id: 'jac-4',
-      text: 'En tus manos, Señor, pongo este día; enséñame a responder con obras, no solo de palabra.',
-      euchologySource: 'Síntesis de la Antífona del Magníficat y Colecta del día',
+      text: 'En tus manos, Señor, pongo este día; perdona mis faltas y concédenos un descanso en tu paz.',
+      euchologySource: 'Inspirada en la antífona del Magníficat y la oración vespertina',
       moment: 'Noche',
     },
   ];
@@ -981,8 +981,20 @@ export function buildDailyReflections(
   const primeraCit = readings?.primeraLectura.citation || 'la Primera Lectura del día';
   const salmoCit = readings?.salmoResponsorial.citation || 'el Salmo Responsorial';
   const evangelioCit = readings?.evangelio.citation || 'el Santo Evangelio';
+  const primeraSnippet = (readings?.primeraLectura.paragraphs?.[0] ?? '')
+    .slice(0, 140)
+    .replace(/^«|»$/g, '')
+    .replace(/[,;:\-—\s]+$/, '');
   const evangelioTitle = readings?.evangelio.title || day.celebrationTitle;
-  const primeraSnippet = readings?.primeraLectura.paragraphs?.[0]?.slice(0, 140) ?? '';
+  const cleanEvangelioTitle = (() => {
+    const raw = (evangelioTitle || '').trim();
+    const afterDash = raw.includes('—') ? raw.split('—').slice(1).join('—').trim() : raw;
+    const stripped = afterDash.replace(/^[«"']+|[»"']+$/g, '').trim();
+    if (!stripped || stripped.toLowerCase().includes(evangelioCit.toLowerCase())) {
+      return '';
+    }
+    return stripped;
+  })();
   const evangelioSnippet = readings?.evangelio.paragraphs?.[0]?.slice(0, 140) ?? '';
 
   const apostolicPool: Array<{
@@ -992,6 +1004,7 @@ export function buildDailyReflections(
     titlePrefix: string;
     quote: string;
     theme: string;
+    deepening: string;
     practice: string;
   }> = [
     {
@@ -1001,18 +1014,24 @@ export function buildDailyReflections(
       titlePrefix: 'Coherencia entre la Palabra proclamada y la vida',
       quote:
         '«Es mejor callar y ser, que hablar y no ser. Bueno es enseñar, si el que habla practica lo que dice.»',
-      theme: 'unir el estudio teológico y la proclamación de la Palabra con la obediencia concreta del corazón',
-      practice: 'Revisar hoy en el examen particular si nuestra respuesta a Dios en las lecturas fue solo de labios o de servicio humilde.',
+      theme: 'unir la fe confesada con los labios y la obediencia concreta del corazón en la vida diaria',
+      deepening:
+        'Para los primeros cristianos, la fe nunca fue una idea abstracta ni un simple consuelo pasajero: el discípulo lleva a Cristo en lo oculto del hogar, en la honestidad del trabajo y en la paciencia con el prójimo. Cuando la Escritura ilumina nuestras decisiones ordinarias, incluso las tareas sencillas se vuelven alabanza viva.',
+      practice:
+        'En un breve momento de silencio hoy, revisa si tu trato con quienes te rodean refleja con sencillez la caridad de Cristo, evitando la queja y ofreciendo un gesto concreto de servicio.',
     },
     {
       author: 'San Clemente Romano',
       eraOrRole: 'Padre Apostólico · Obispo de Roma (c. 96)',
       sourceWork: 'Primera Carta a los Corintios, 13-16',
-      titlePrefix: 'Mansedumbre y orden apostólico ante la Palabra',
+      titlePrefix: 'Mansedumbre y humildad ante la Palabra',
       quote:
         '«Cristo pertenece a los de espíritu humilde, no a los que se exaltan sobre su rebaño.»',
-      theme: 'leer la Sagrada Escritura desde la comunión eclesial y la mansedumbre del siervo',
-      practice: 'Acoger con humildad las correcciones fraternas y orar por la unidad de tu comunidad de seminario.',
+      theme: 'leer la Sagrada Escritura desde la comunión fraterna y la mansedumbre de quien se sabe amado por Dios',
+      deepening:
+        'La Iglesia primitiva aprendió a vencer las divisiones mediante la ternura y el perdón mutuo. San Clemente recuerda que el orgullo cierra el oído interior a la voz de Dios, mientras que la humildad abre espacio para reconciliar heridas en la familia, en el trabajo y en la comunidad cristiana.',
+      practice:
+        'Acoge con serenidad cualquier contrariedad del día y reza hoy por la unidad de tu familia y de tu parroquia.',
     },
     {
       author: 'San Policarpo de Esmirna',
@@ -1021,8 +1040,11 @@ export function buildDailyReflections(
       titlePrefix: 'Fidelidad perseverante al Evangelio escuchado',
       quote:
         '«Recordemos lo que el Señor enseñó: no juzguéis y no seréis juzgados; perdonad y seréis perdonados.»',
-      theme: 'custodiar la enseñanza recibida de los Apóstoles como norma diaria de discernimiento vocacional',
-      practice: 'Dedicar quince minutos de silencio ante el Sagrario rumiando una sola frase del Evangelio del día.',
+      theme: 'custodiar la enseñanza de Cristo como brújula diaria de misericordia y esperanza',
+      deepening:
+        'Quien conoció directamente al apóstol Juan insiste en que el Evangelio se vuelve creíble cuando un bautizado renuncia al rencor y sostiene la esperanza en medio de las pruebas. No se trata de fuerzas humanas solas, sino de permanecer arraigados en la gracia recibida en el Bautismo.',
+      practice:
+        'Guarda unos minutos de silencio orante en tu jornada repitiendo despacio una sola frase del Evangelio del día y perdonando de corazón a quien te haya ofendido.',
     },
     {
       author: 'Didajé (Doctrina de los Doce Apóstoles)',
@@ -1031,18 +1053,24 @@ export function buildDailyReflections(
       titlePrefix: 'El camino de la vida frente al anuncio bíblico',
       quote:
         '«Dos caminos hay: uno de la vida y otro de la muerte; grande es la diferencia entre ambos.»',
-      theme: 'discernir en las lecturas de hoy qué opciones concretas conducen a la caridad evangélica',
-      practice: 'Hacer hoy una obra concreta de misericordia oculta inspirada en la Palabra del día.',
+      theme: 'discernir en las lecturas de hoy qué opciones cotidianas conducen a la caridad evangélica',
+      deepening:
+        'Desde los albores del cristianismo, la catequesis enseñó que cada jornada nos coloca ante una elección real: vivir centrados en el egoísmo o caminar hacia la luz mediante el amor a Dios y al hermano necesitado. La Palabra del día ilumina precisamente esas pequeñas encrucijadas de cada hora.',
+      practice:
+        'Realiza hoy una obra discreta de misericordia —una llamada, un favor o una ayuda silenciosa— inspirada en la Palabra proclamada.',
     },
     {
       author: 'Carta a Diogneto',
       eraOrRole: 'Escrito Patrístico Apostólico (Siglo II)',
       sourceWork: 'A Diogneto, V-VI',
-      titlePrefix: 'Los discípulos como alma del mundo en la Palabra',
+      titlePrefix: 'Los cristianos como alma del mundo en la Palabra',
       quote:
         '«Lo que el alma es en el cuerpo, eso son los cristianos en el mundo.»',
-      theme: 'llevar la luz de la Escritura a la vida ordinaria sin mundanidad ni fuga del mundo',
-      practice: 'Ofrecer el estudio y la convivencia de hoy por quienes aún no conocen el Evangelio.',
+      theme: 'llevar la luz del Evangelio a la vida ordinaria sin miedo ni aislamiento del mundo',
+      deepening:
+        'El autor antiguo describe con asombro a cristianos que viven en las mismas ciudades, hablan las mismas lenguas y comparten las responsabilidades civiles de todos, pero sostienen el mundo con una caridad que devuelve bien por mal. Esa santidad cotidiana es el testimonio más elocuente del Evangelio.',
+      practice:
+        'Ofrece tu trabajo, tu descanso y tu convivencia familiar de hoy por quienes aún no conocen el consuelo de la fe.',
     },
   ];
 
@@ -1053,6 +1081,7 @@ export function buildDailyReflections(
     titlePrefix: string;
     quote: string;
     theme: string;
+    deepening: string;
     practice: string;
   }> = [
     {
@@ -1062,18 +1091,24 @@ export function buildDailyReflections(
       titlePrefix: 'La humildad como escuela de escucha bíblica',
       quote:
         '«Si quieres alcanzar la altura de Dios, construye primero el cimiento profundo de la humildad.»',
-      theme: 'descubrir a Cristo escondido en el Antiguo Testamento y revelado plenamente en el Evangelio',
-      practice: 'Anotar en tu cuaderno espiritual qué pecado o orgullo te impide hoy recibir con docilidad esta Palabra.',
+      theme: 'descubrir a Cristo escondido en el Antiguo Testamento y revelado plenamente en el Evangelio de hoy',
+      deepening:
+        'San Agustín experimentó en carne propia que la soberbia impide saborear la Escritura, mientras que el corazón necesitado de salvación encuentra en Cristo un médico cercano. Cada lectura de la Misa nos recuerda que la gracia de Dios levanta lo que nuestras solas fuerzas no pueden sostener.',
+      practice:
+        'Reconoce ante Dios aquella inquietud o orgullo que hoy te quita la paz, y pídele la sencillez de escuchar su Palabra como un hijo confiado.',
     },
     {
       author: 'San Juan Crisóstomo',
       eraOrRole: 'Doctor de la Iglesia · Patriarca (347–407)',
-      sourceWork: 'Homilías sobre el Evangelio y el Sacerdocio',
-      titlePrefix: 'El ambón y la mesa de la Palabra viva',
+      sourceWork: 'Homilías sobre el Evangelio de San Mateo',
+      titlePrefix: 'La mesa viva de la Sagrada Escritura',
       quote:
         '«No despreciemos la escucha de las Escrituras; de ellas brota el manantial que sana nuestras heridas.»',
-      theme: 'preparar la proclamación y futura predicación desde la oración frecuente con el texto sagrado',
-      practice: 'Leer en voz alta el Evangelio de hoy cuidando la dicción, el sentido y la unción espiritual.',
+      theme: 'acudir cada día a la Palabra de Dios como alimento indispensable para el hogar y el alma',
+      deepening:
+        'El gran predicador de Antioquía exhortaba incansablemente a las familias laicas a leer en casa los pasajes bíblicos escuchados en el templo. Lejos de ser un libro reservado a especialistas, el Evangelio es agua viva capaz de serenar temores, iluminar conflictos y renovar la esperanza diaria.',
+      practice:
+        'Lee despacio y en voz alta el Evangelio de hoy, deteniéndote en el versículo que más hable a tu momento actual.',
     },
     {
       author: 'Santo Tomás de Aquino',
@@ -1082,8 +1117,11 @@ export function buildDailyReflections(
       titlePrefix: 'Fe y razón iluminadas por la Escritura de hoy',
       quote:
         '«La gracia no destruye la naturaleza, sino que la supone y la eleva a su plenitud.»',
-      theme: 'unir el rigor intelectual del estudio teológico con la contemplación amorosa de Cristo',
-      practice: 'Antes de abrir los libros académicos de hoy, encomendar la inteligencia a la luz de la Primera Lectura.',
+      theme: 'integrar la inteligencia, el trabajo humano y la confianza amorosa en Cristo',
+      deepening:
+        'Santo Tomás nos recuerda que la gracia divina no anula nuestra humanidad —nuestros afectos, nuestra razón, nuestro esfuerzo diario—, sino que los sana y orienta hacia Dios. Meditar las lecturas de la liturgia ordena nuestros pensamientos y nos da serenidad para actuar con justicia y prudencia.',
+      practice:
+        'Antes de emprender tus ocupaciones principales de hoy, encomienda tus decisiones y pensamientos a la sabiduría del Espíritu Santo.',
     },
     {
       author: 'San León Magno',
@@ -1092,28 +1130,37 @@ export function buildDailyReflections(
       titlePrefix: 'El misterio celebrado hoy en la liturgia',
       quote:
         '«Lo que era visible en nuestro Redentor ha pasado a los sacramentos de la Iglesia.»',
-      theme: 'comprender que el pasaje evangélico de hoy no es mero recuerdo histórico, sino gracia presente',
-      practice: 'Participar en la Eucaristía poniendo tu intención en comunión con el Salmo Responsorial del día.',
+      theme: 'comprender que el pasaje evangélico de hoy no es un mero recuerdo lejano, sino presencia viva de salvación',
+      deepening:
+        'Al proclamar el Evangelio, la Iglesia no repite una crónica del pasado: Jesús sigue sanando, enseñando y saliendo al encuentro de quien cree en Él. Cada tiempo litúrgico nos invita a abrir las puertas del corazón para recibir la gracia propia de este día.',
+      practice:
+        'Acompaña la jornada repitiendo con fe el estribillo del Salmo Responsorial como jaculatoria interior.',
     },
     {
       author: 'San Gregorio Magno',
       eraOrRole: 'Doctor de la Iglesia · Papa (540–604)',
-      sourceWork: 'Regla Pastoral y Homilías sobre los Evangelios',
+      sourceWork: 'Homilías sobre los Evangelios',
       titlePrefix: 'La Escritura crece con quien la lee y medita',
       quote:
         '«Las palabras sagradas crecen de algún modo con el mismo que las lee.»',
-      theme: 'dejar que las pruebas del día iluminen el sentido profundo de las lecturas proclamadas',
-      practice: 'Compartir en el diálogo fraterno una luz concreta que te haya dejado el texto sagrado de hoy.',
+      theme: 'dejar que las alegrías y pruebas de cada etapa iluminen el sentido profundo de la Palabra',
+      deepening:
+        'Un mismo versículo bíblico suena distinto en la juventud, en la madurez o en medio de una dificultad familiar, porque el Espíritu Santo adapta la Palabra viva a nuestra herida o gratitud concreta. Quien persevera en escuchar a Dios descubre luces nuevas cada mañana.',
+      practice:
+        'Comparte con algún ser querido o amigo una enseñanza breve que te haya dejado el texto sagrado de hoy.',
     },
     {
       author: 'San Juan de la Cruz',
-      eraOrRole: 'Doctor Místico · Presbítero Carmelita (1542–1591)',
+      eraOrRole: 'Doctor Místico · Carmelita (1542–1591)',
       sourceWork: 'Subida del Monte Carmelo y Dichos de Luz y Amor',
       titlePrefix: 'Escuchar en silencio la Palabra única del Padre',
       quote:
         '«Una palabra habló el Padre, que fue su Hijo, y ésta habla siempre en eterno silencio.»',
-      theme: 'purificar los deseos dispersos para acoger con paz el llamado del Evangelio del día',
-      practice: 'Guardar silencio interior al caminar entre las aulas y la capilla repitiendo el estribillo del Salmo.',
+      theme: 'aquietar el ruido interior para acoger la paz y el amor de Cristo en el corazón',
+      deepening:
+        'En medio de las prisas, preocupaciones y noticias que saturan el día, el Doctor Místico invita al creyente a descubrir un rincón de silencio donde Dios ya habita. No hace falta pronunciar discursos largos: basta amar y confiar en el Padre que nos mira con ternura.',
+      practice:
+        'Regálate hoy cinco minutos de silencio sin pantallas para descansar en la presencia de Dios.',
     },
   ];
 
@@ -1124,6 +1171,7 @@ export function buildDailyReflections(
     titlePrefix: string;
     quote: string;
     theme: string;
+    deepening: string;
     practice: string;
   }> = [
     {
@@ -1133,18 +1181,24 @@ export function buildDailyReflections(
       titlePrefix: 'Frecuentar el texto sagrado para conocer a Cristo',
       quote:
         '«El desconocimiento de las Escrituras es desconocimiento de Cristo.» (DV 25)',
-      theme: 'volver la Lectio Divina el eje vertebrador de la formación sacerdotal y pastoral',
-      practice: 'Preparar desde hoy la meditación bíblica de la siguiente jornada siguiendo el método Lectio-Meditatio-Oratio-Contemplatio.',
+      theme: 'hacer de la lectura pausada y orante de la Biblia el alimento cotidiano de toda la vida cristiana',
+      deepening:
+        'El Concilio recordó a todo el Pueblo de Dios que el Padre sale amorosamente al encuentro de sus hijos en las páginas sagradas y conversa con ellos. Cuando un cristiano lee la Palabra con fe y la une a su oración personal, descubre rumbo seguro para sus decisiones y consuelo para sus cruces.',
+      practice:
+        'Acércate esta semana al texto completo del Evangelio y reza unos instantes a partir de lo que más toque tu corazón.',
     },
     {
       author: 'San Juan Pablo II',
-      eraOrRole: 'Magisterio sobre la Formación Sacerdotal',
-      sourceWork: 'Pastores Dabo Vobis, 26 y 47',
-      titlePrefix: 'Configuración pastoral con Cristo mediante su Palabra',
+      eraOrRole: 'Magisterio sobre la Vida Cristiana y la Esperanza',
+      sourceWork: 'Novo Millennio Ineunte, 30-40',
+      titlePrefix: 'Contemplar el rostro de Cristo desde su Palabra',
       quote:
-        '«La vida espiritual del sacerdote está marcada por la caridad pastoral y el trato vivo con la Palabra.»',
-      theme: 'leer las lecturas del día pensando en las familias y comunidades que esperan consuelo',
-      practice: 'Formular una prex concreta por tu diócesis y seminario a partir de la enseñanza evangélica de hoy.',
+        '«No se comienza a ser cristiano por una decisión ética o una gran idea, sino por el encuentro con una Persona.»',
+      theme: 'leer el Evangelio pensando en las personas cercanas que hoy esperan cercanía, consuelo y esperanza',
+      deepening:
+        'La vida cristiana se renueva cuando pasa de la rutina a la amistad viva con Jesús, contemplando su rostro en los Evangelios y reconociéndolo en los pobres, los enfermos y los miembros de la propia familia. La fe verdadera siempre ensancha el corazón hacia los demás.',
+      practice:
+        'Encomienda en tu oración de hoy a las personas que atraviesan enfermedad, soledad o dificultad en tu entorno.',
     },
     {
       author: 'Benedicto XVI',
@@ -1153,18 +1207,24 @@ export function buildDailyReflections(
       titlePrefix: 'Del texto bíblico a la liturgia y al servicio',
       quote:
         '«El cristianismo es la religión de la Palabra de Dios, no de un libro mudo, sino del Verbo encarnado.»',
-      theme: 'conectar la exégesis bíblica con la Liturgia de las Horas y la eucaristía del día',
-      practice: 'Unir la Primera Lectura y el Evangelio de hoy en una sola síntesis orante para tu libreta espiritual.',
+      theme: 'unir la Palabra escuchada en la Misa con la oración cotidiana y la caridad concreta',
+      deepening:
+        'Benedicto XVI subraya que la Biblia no nos encierra en letras del pasado, sino que nos pone delante de Jesucristo vivo, Palabra eterna hecha carne por nosotros. De ese encuentro brota necesariamente el amor atento a quienes caminan a nuestro lado.',
+      practice:
+        'Recuerda al mediodía la idea central del Evangelio de hoy y ofrécela junto con tus ocupaciones ordinarias.',
     },
     {
       author: 'Conferencia del Episcopado Mexicano (CEM)',
       eraOrRole: 'Magisterio Pastoral en México',
-      sourceWork: 'Proyecto Global de Pastoral · Ratio Fundamentalis',
-      titlePrefix: 'Testimonio eclesial en las realidades de México',
+      sourceWork: 'Proyecto Global de Pastoral · Iglesia cercana y solidaria',
+      titlePrefix: 'Testimonio cristiano en las realidades de nuestro tiempo',
       quote:
         '«La Palabra proclamada en cada Eucaristía nos envía como constructores de paz y reconciliación.»',
-      theme: 'encarnar las lecturas de hoy en la cercanía a los más vulnerables de nuestra tierra mexicana',
-      practice: 'Encomendar bajo el amparo de Santa María de Guadalupe a los presbíteros y vocaciones de México.',
+      theme: 'encarnar el Evangelio de hoy en la paz del hogar, el bien común y la cercanía a los más vulnerables',
+      deepening:
+        'En medio de los desafíos sociales y familiares de nuestro tiempo, la Iglesia nos llama a no perder la esperanza ni acostumbrarnos a la indiferencia. Cada creyente bautizado es portador de paz, justicia y ternura allí donde vive y trabaja cada día.',
+      practice:
+        'Encomienda bajo el amparo de Santa María de Guadalupe a tu familia, a tu comunidad y la paz de nuestra tierra.',
     },
   ];
 
@@ -1181,9 +1241,13 @@ export function buildDailyReflections(
       title: `${ap.titlePrefix} (${primeraCit})`,
       sourceWork: ap.sourceWork,
       quote: ap.quote,
-      reflection: `Al meditar la Primera Lectura de hoy (${primeraCit})${
-        primeraSnippet ? ` —«${primeraSnippet}…»—` : ''
-      } dentro del tiempo de ${day.season} (${day.celebrationTitle}), ${ap.author} invita al seminarista a ${ap.theme}.`,
+      reflection: [
+        `Al meditar la Primera Lectura de hoy (${primeraCit})${
+          primeraSnippet ? ` —«${primeraSnippet}…»—` : ''
+        } en el marco de ${day.season} (${day.celebrationTitle}), ${ap.author} invita a todo creyente a ${ap.theme}.`,
+        ap.deepening,
+        `Para vivirlo hoy: ${ap.practice}`,
+      ].join('\n\n'),
       pastoralApplication: ap.practice,
     },
     {
@@ -1194,9 +1258,13 @@ export function buildDailyReflections(
       title: `${doc.titlePrefix} (${evangelioCit})`,
       sourceWork: doc.sourceWork,
       quote: doc.quote,
-      reflection: `En torno al Evangelio de hoy (${evangelioCit}: «${evangelioTitle}»)${
-        evangelioSnippet ? ` y en sintonía con ${salmoCit},` : ','
-      } ${doc.author} enseña a ${doc.theme}.`,
+      reflection: [
+        `En torno al Evangelio de hoy (${evangelioCit}${
+          cleanEvangelioTitle ? `: «${cleanEvangelioTitle}»` : ''
+        })${evangelioSnippet ? ` y en sintonía con el ${salmoCit},` : ','} ${doc.author} nos enseña a ${doc.theme}.`,
+        doc.deepening,
+        `Propósito concreto: ${doc.practice}`,
+      ].join('\n\n'),
       pastoralApplication: doc.practice,
     },
     {
@@ -1207,7 +1275,11 @@ export function buildDailyReflections(
       title: `${mag.titlePrefix} · ${day.formattedDate}`,
       sourceWork: mag.sourceWork,
       quote: mag.quote,
-      reflection: `A partir del binomio bíblico de hoy (${primeraCit} y ${evangelioCit}) en ${day.weekLabel}, el Magisterio nos llama a ${mag.theme}.`,
+      reflection: [
+        `A partir del diálogo entre la Primera Lectura (${primeraCit}) y el Evangelio (${evangelioCit}) en este día de ${day.weekLabel}, el Magisterio nos anima a ${mag.theme}.`,
+        mag.deepening,
+        `Oración y vida: ${mag.practice}`,
+      ].join('\n\n'),
       pastoralApplication: mag.practice,
     },
   ];
@@ -1350,7 +1422,7 @@ export function formatPreparationAsText(prep: SavedPreparation): string {
   }
 
   if (prep.customNotes.trim()) {
-    lines.push('', '--- NOTAS DEL SEMINARISTA ---', prep.customNotes.trim());
+    lines.push('', '--- NOTAS ---', prep.customNotes.trim());
   }
 
   return lines.join('\n');

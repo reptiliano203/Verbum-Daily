@@ -120,6 +120,20 @@ test('extractJaculatoriasFromEuchology returns four moment-tagged prayers', () =
 
   const night = new Date(2026, 11, 23, 21, 30, 0);
   assert.equal(orderJaculatoriasByTime(jaculatorias, night)[0].moment, 'Noche');
+
+  for (const jac of jaculatorias) {
+    assert.doesNotMatch(jac.text, /\b(seminarist|seminario|estudio)\b/i);
+  }
+});
+
+test('buildDailyLiturgyBundle reflections are rich multi-paragraph Christian meditations', () => {
+  const bundle = buildDailyLiturgyBundle('2026-12-23');
+  assert.equal(bundle.reflections.length, 3);
+  for (const ref of bundle.reflections) {
+    assert.ok(ref.reflection.length >= 360, `Expected fuller reflection for ${ref.author}`);
+    assert.ok(ref.reflection.split('\n\n').length >= 3, 'Expected 3 structured paragraphs');
+    assert.doesNotMatch(ref.reflection, /\b(seminarist|seminario)\b/i);
+  }
 });
 
 test('getCanonicalHourForTime maps local hours to the corresponding canonical hour', () => {

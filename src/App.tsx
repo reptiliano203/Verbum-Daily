@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import {
   adaptMonicionesLocally,
@@ -38,20 +38,38 @@ import type {
   RitualSummary,
   SacredArtwork,
   SaintEntry,
-  TraditionFilter,
 } from './types/liturgy';
 import { Header } from './components/Header';
 import { LiturgicalHero } from './components/LiturgicalHero';
-import { LiturgyHoursWorkbench } from './components/LiturgyHoursWorkbench';
-import { ReadingsSection } from './components/ReadingsSection';
-import { SantoralSection } from './components/SantoralSection';
-import { AngelusSection } from './components/AngelusSection';
-import { ReflectionsAndJaculatorias } from './components/ReflectionsAndJaculatorias';
-import { MonicionesSection } from './components/MonicionesSection';
-import { RitualesSection } from './components/RitualesSection';
-import { NewsSection } from './components/NewsSection';
 import { VerbumLogo } from './components/VerbumLogo';
 import { VerbumIntro } from './components/VerbumIntro';
+
+const LiturgyHoursWorkbench = lazy(() =>
+  import('./components/LiturgyHoursWorkbench').then((m) => ({ default: m.LiturgyHoursWorkbench }))
+);
+const ReadingsSection = lazy(() =>
+  import('./components/ReadingsSection').then((m) => ({ default: m.ReadingsSection }))
+);
+const SantoralSection = lazy(() =>
+  import('./components/SantoralSection').then((m) => ({ default: m.SantoralSection }))
+);
+const AngelusSection = lazy(() =>
+  import('./components/AngelusSection').then((m) => ({ default: m.AngelusSection }))
+);
+const ReflectionsAndJaculatorias = lazy(() =>
+  import('./components/ReflectionsAndJaculatorias').then((m) => ({
+    default: m.ReflectionsAndJaculatorias,
+  }))
+);
+const MonicionesSection = lazy(() =>
+  import('./components/MonicionesSection').then((m) => ({ default: m.MonicionesSection }))
+);
+const RitualesSection = lazy(() =>
+  import('./components/RitualesSection').then((m) => ({ default: m.RitualesSection }))
+);
+const NewsSection = lazy(() =>
+  import('./components/NewsSection').then((m) => ({ default: m.NewsSection }))
+);
 
 async function readJsonSafe<T>(res: Response): Promise<T | null> {
   try {
@@ -88,17 +106,6 @@ function parseRouteFromHash(): AppRoute {
   }
 }
 
-const MOBILE_TABS: Array<{ route: AppRoute; label: string }> = [
-  { route: 'inicio', label: 'Inicio' },
-  { route: 'liturgia', label: 'Liturgia de las Horas' },
-  { route: 'lecturas', label: 'Lecturas' },
-  { route: 'santoral', label: 'Santoral' },
-  { route: 'angelus', label: 'Ángelus' },
-  { route: 'reflexiones', label: 'Reflexiones' },
-  { route: 'moniciones', label: 'Moniciones' },
-  { route: 'rituales', label: 'Rituales' },
-  { route: 'noticias', label: 'Noticias' },
-];
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => parseRouteFromHash());
@@ -158,7 +165,6 @@ export default function App() {
   );
 
   const [customPreces, setCustomPreces] = useState<string[]>(hourPrep.preces.intentions);
-  const [customNotes, setCustomNotes] = useState<string>('');
 
   // Current hour (drives which jaculatoria appears first automatically)
   const [currentHour, setCurrentHour] = useState<number>(() => new Date().getHours());
@@ -176,26 +182,13 @@ export default function App() {
   const [listJacCopiedId, setListJacCopiedId] = useState<string | null>(null);
 
   // Reflections state
-  const [traditionFilter, setTraditionFilter] = useState<TraditionFilter>('Todas');
   const [reflections, setReflections] = useState<PatristicReflection[]>(bundle.reflections);
-  const [reflectionsLoading, setReflectionsLoading] = useState(false);
-  const [reflectionsError, setReflectionsError] = useState<string | null>(null);
 
   // Moniciones state
   const [occasion, setOccasion] = useState<string>('Celebración ferial ordinaria');
   const [customContext, setCustomContext] = useState<string>('');
   const [moniciones, setMoniciones] = useState<MonicionesSet>(bundle.defaultMoniciones);
-  const [monicionesLoading, setMonicionesLoading] = useState(false);
-  const [monicionesError, setMonicionesError] = useState<string | null>(null);
   const [monicionesCopied, setMonicionesCopied] = useState(false);
-
-  // Live Liturgy grounding state
-  const [liveLiturgyLoading, setLiveLiturgyLoading] = useState(false);
-  const [liveLiturgySummary, setLiveLiturgySummary] = useState<string | null>(null);
-  const [liveLiturgySources, setLiveLiturgySources] = useState<
-    Array<{ url: string; title?: string }>
-  >([]);
-  const [liveLiturgyError, setLiveLiturgyError] = useState<string | null>(null);
 
   // News state
   const [newsCategory, setNewsCategory] = useState<NewsCategory>('Todas');
@@ -244,10 +237,6 @@ export default function App() {
   useEffect(() => {
     setSelectedRank(bundle.day.defaultRank);
     setReflections(bundle.reflections);
-    setReflectionsError(null);
-    setLiveLiturgySummary(null);
-    setLiveLiturgySources([]);
-    setLiveLiturgyError(null);
     if (!hasLiveNewsLoadedRef.current) {
       setNewsItems(bundle.news);
     }
@@ -496,7 +485,6 @@ export default function App() {
   useEffect(() => {
     const readingLocal = buildDailyReflections(bundle.day, activeReadings);
     setReflections(readingLocal);
-    setReflectionsError(null);
   }, [
     bundle.day,
     activeReadings.primeraLectura.citation,
@@ -736,105 +724,10 @@ export default function App() {
     setTimeout(() => setListJacCopiedId(null), 1800);
   };
 
-  const handleConsultLiveLiturgy = async () => {
-    setLiveLiturgyLoading(true);
-    setLiveLiturgyError(null);
-    try {
-      const res = await fetch('/api/liturgy/ground', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: bundle.day.date,
-          celebrationTitle: bundle.day.celebrationTitle,
-          hour: hourPrep.hourLabel,
-          season: bundle.day.season,
-        }),
-      });
-      const data = await readJsonSafe<{
-        summary?: string;
-        sources?: Array<{ url: string; title?: string }>;
-        error?: string;
-      }>(res);
-      if (!res.ok) {
-        setLiveLiturgyError(data?.error || 'No se pudo consultar la liturgia en vivo.');
-      } else {
-        setLiveLiturgySummary(data?.summary || '');
-        setLiveLiturgySources(Array.isArray(data?.sources) ? data.sources : []);
-      }
-    } catch {
-      setLiveLiturgyError('Error de conexión al consultar las fuentes en vivo.');
-    } finally {
-      setLiveLiturgyLoading(false);
-    }
-  };
-
-  const handleGenerateAiReflections = async () => {
-    setReflectionsLoading(true);
-    setReflectionsError(null);
-    const excerpts = [
-      `Primera Lectura (${activeReadings.primeraLectura.citation}): ${activeReadings.primeraLectura.paragraphs.slice(0, 2).join(' ').slice(0, 420)}`,
-      `Salmo (${activeReadings.salmoResponsorial.citation}): ${activeReadings.salmoResponsorial.response || ''}`,
-      `Evangelio (${activeReadings.evangelio.citation}): ${activeReadings.evangelio.paragraphs.slice(0, 2).join(' ').slice(0, 450)}`,
-    ].join('\n');
-    try {
-      const res = await fetch('/api/reflections', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: bundle.day.date,
-          celebrationTitle: bundle.day.celebrationTitle,
-          season: bundle.day.season,
-          readingCitations: `${activeReadings.primeraLectura.citation}, ${activeReadings.salmoResponsorial.citation}, ${activeReadings.evangelio.citation}`,
-          readingExcerpts: excerpts,
-        }),
-      });
-      const data = await readJsonSafe<{ reflections?: PatristicReflection[]; error?: string }>(res);
-      if (!res.ok) {
-        setReflectionsError(data?.error || 'No se pudieron ampliar las reflexiones con IA.');
-      } else if (Array.isArray(data?.reflections) && data.reflections.length > 0) {
-        setReflections(data.reflections);
-      }
-    } catch {
-      setReflectionsError('Error de conexión al solicitar reflexiones patrísticas.');
-    } finally {
-      setReflectionsLoading(false);
-    }
-  };
-
   const handleAdaptMonicionesLocal = () => {
-    setMonicionesError(null);
     setMoniciones(
       adaptMonicionesLocally(bundle.day, activeReadings, occasion, customContext)
     );
-  };
-
-  const handleAdaptMonicionesAi = async () => {
-    setMonicionesLoading(true);
-    setMonicionesError(null);
-    try {
-      const res = await fetch('/api/moniciones/adapt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: bundle.day.date,
-          celebrationTitle: bundle.day.celebrationTitle,
-          season: bundle.day.season,
-          readingCitations: `${activeReadings.primeraLectura.citation}, ${activeReadings.salmoResponsorial.citation}, ${activeReadings.evangelio.citation}`,
-          occasion,
-          customContext,
-        }),
-      });
-      const data = await readJsonSafe<MonicionesSet & { error?: string }>(res);
-      if (!res.ok || !data) {
-        setMonicionesError(data?.error || 'No se pudo redactar con IA.');
-      } else {
-        setMoniciones(data);
-      }
-    } catch {
-      setMonicionesError('Error de conexión con el servidor al adaptar las moniciones.');
-    } finally {
-      setMonicionesLoading(false);
-    }
   };
 
   const handleCopyMoniciones = async () => {
@@ -907,7 +800,6 @@ export default function App() {
       '',
       'Preces:',
       ...customPreces.map((p, i) => `${i + 1}. ${p}`),
-      ...(customNotes.trim() ? ['', `Notas: ${customNotes.trim()}`] : []),
     ].join('\n');
     await copyTextToClipboard(text);
     setSheetCopied(true);
@@ -921,29 +813,6 @@ export default function App() {
         currentRoute={currentRoute}
         onNavigate={navigateTo}
       />
-
-      {/* Mobile/Tablet section navigation bar */}
-      <nav
-        aria-label="Navegación móvil de secciones"
-        className="lg:hidden bg-[#F3EEE3] border-b border-[#DFD5C3] px-3 py-1.5 flex flex-nowrap items-center gap-4 overflow-x-auto text-xs font-medium text-[#5A5046] no-print"
-      >
-        {MOBILE_TABS.map((tab) => {
-          const isActive = currentRoute === tab.route;
-          return (
-            <button
-              key={tab.route}
-              type="button"
-              onClick={() => navigateTo(tab.route)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`py-1.5 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
-                isActive ? 'text-[#9E1C20] font-semibold underline decoration-[#9E1C20] decoration-2' : 'hover:text-[#9E1C20]'
-              }`}
-            >
-              {tab.route === 'liturgia' ? 'Liturgia' : tab.label}
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Compact Single-row Global Date Bar (Grado selector removed) */}
       <div
@@ -982,168 +851,157 @@ export default function App() {
         </div>
       </div>
 
-      <main className="flex-1">
-        {currentRoute === 'inicio' && (
-          <LiturgicalHero
-            day={bundle.day}
-            artwork={remoteArtwork ?? localArtwork}
-            selectedColor={bundle.day.color}
-            activeJaculatoria={activeJaculatoria}
-            jaculatoriaCopied={heroJacCopied}
-            onCycleJaculatoria={handleCycleJaculatoria}
-            onCopyJaculatoria={handleCopyHeroJaculatoria}
-            onConsultLiveLiturgy={handleConsultLiveLiturgy}
-            liveLiturgyLoading={liveLiturgyLoading}
-            liveLiturgySummary={liveLiturgySummary}
-            liveLiturgySources={liveLiturgySources}
-            liveLiturgyError={liveLiturgyError}
-            artworkLoading={artworkLoading}
-            onNextArtwork={() => setArtworkOffset((prev) => prev + 1)}
-          />
-        )}
+      <main className="flex-1 flex flex-col">
+        <Suspense
+          fallback={
+            <div className="flex-1 w-full flex items-center justify-center py-20 text-xs text-[#5A5046]">
+              Cargando sección…
+            </div>
+          }
+        >
+          {currentRoute === 'inicio' && (
+            <LiturgicalHero
+              day={bundle.day}
+              artwork={remoteArtwork ?? localArtwork}
+              selectedColor={bundle.day.color}
+              activeJaculatoria={activeJaculatoria}
+              jaculatoriaCopied={heroJacCopied}
+              onCycleJaculatoria={handleCycleJaculatoria}
+              onCopyJaculatoria={handleCopyHeroJaculatoria}
+              artworkLoading={artworkLoading}
+              onNextArtwork={() => setArtworkOffset((prev) => prev + 1)}
+            />
+          )}
 
-        {currentRoute === 'liturgia' && (
-          <LiturgyHoursWorkbench
-            day={bundle.day}
-            rank={selectedRank}
-            selectedHour={selectedHour}
-            onHourChange={setSelectedHour}
-            selectedSubHour={selectedSubHour}
-            onSubHourChange={setSelectedSubHour}
-            selectedSourceId={liturgySourceId}
-            onSourceChange={setLiturgySourceId}
-            liveHourData={liveLiturgyHour}
-            syncLoading={liturgySyncLoading}
-            syncError={liturgySyncError}
-            onRefreshSourceHour={() => setLiturgyReloadNonce((n) => n + 1)}
-            hourPrep={hourPrep}
-            euchology={euchology}
-            customPreces={customPreces}
-            onUpdatePreces={setCustomPreces}
-            customNotes={customNotes}
-            onUpdateNotes={setCustomNotes}
-            onCopySheet={handleCopySheet}
-            sheetCopied={sheetCopied}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'liturgia' && (
+            <LiturgyHoursWorkbench
+              day={bundle.day}
+              rank={selectedRank}
+              selectedHour={selectedHour}
+              onHourChange={setSelectedHour}
+              selectedSubHour={selectedSubHour}
+              onSubHourChange={setSelectedSubHour}
+              selectedSourceId={liturgySourceId}
+              onSourceChange={setLiturgySourceId}
+              liveHourData={liveLiturgyHour}
+              syncLoading={liturgySyncLoading}
+              syncError={liturgySyncError}
+              onRefreshSourceHour={() => setLiturgyReloadNonce((n) => n + 1)}
+              hourPrep={hourPrep}
+              euchology={euchology}
+              customPreces={customPreces}
+              onUpdatePreces={setCustomPreces}
+              onCopySheet={handleCopySheet}
+              sheetCopied={sheetCopied}
+              onBackHome={() => navigateTo('inicio')}
+            />
+          )}
 
-        {currentRoute === 'lecturas' && (
-          <ReadingsSection
-            day={bundle.day}
-            readingsVariant={readingsVariant}
-            onVariantChange={setReadingsVariant}
-            selectedSourceId={readingsSourceId}
-            onSourceChange={setReadingsSourceId}
-            readings={activeReadings}
-            euchology={euchology}
-            syncLoading={readingsSyncLoading}
-            syncError={readingsSyncError}
-            hasLiveReadings={Boolean(liveReadings)}
-            onRefreshSourceReadings={() => setReadingsReloadNonce((n) => n + 1)}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'lecturas' && (
+            <ReadingsSection
+              day={bundle.day}
+              readingsVariant={readingsVariant}
+              onVariantChange={setReadingsVariant}
+              selectedSourceId={readingsSourceId}
+              onSourceChange={setReadingsSourceId}
+              readings={activeReadings}
+              euchology={euchology}
+              syncLoading={readingsSyncLoading}
+              syncError={readingsSyncError}
+              hasLiveReadings={Boolean(liveReadings)}
+              onRefreshSourceReadings={() => setReadingsReloadNonce((n) => n + 1)}
+              onBackHome={() => navigateTo('inicio')}
+            />
+          )}
 
-        {currentRoute === 'santoral' && (
-          <SantoralSection
-            day={bundle.day}
-            selectedDate={selectedDate}
-            saints={activeSaints}
-            euchology={euchology}
-            loading={saintsLoading}
-            syncError={saintsError}
-            sourceUrl={saintsSourceUrl}
-            isLiveSynced={Boolean(liveSaints)}
-            onRefreshSantoral={() => setSaintsReloadNonce((n) => n + 1)}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'santoral' && (
+            <SantoralSection
+              day={bundle.day}
+              selectedDate={selectedDate}
+              saints={activeSaints}
+              euchology={euchology}
+              loading={saintsLoading}
+              syncError={saintsError}
+              sourceUrl={saintsSourceUrl}
+              isLiveSynced={Boolean(liveSaints)}
+              onRefreshSantoral={() => setSaintsReloadNonce((n) => n + 1)}
+            />
+          )}
 
-        {currentRoute === 'angelus' && (
-          <AngelusSection
-            day={bundle.day}
-            entries={angelusEntries}
-            onRefreshLiveAngelus={handleRefreshLiveAngelus}
-            angelusLoading={angelusLoading}
-            angelusError={angelusError}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'angelus' && (
+            <AngelusSection
+              day={bundle.day}
+              entries={angelusEntries}
+              onRefreshLiveAngelus={handleRefreshLiveAngelus}
+              angelusLoading={angelusLoading}
+              angelusError={angelusError}
+            />
+          )}
 
-        {currentRoute === 'reflexiones' && (
-          <ReflectionsAndJaculatorias
-            day={bundle.day}
-            readingCitations={`${activeReadings.primeraLectura.citation} · ${activeReadings.salmoResponsorial.citation} · ${activeReadings.evangelio.citation}`}
-            reflections={reflections}
-            traditionFilter={traditionFilter}
-            onTraditionChange={setTraditionFilter}
-            onGenerateAiReflections={handleGenerateAiReflections}
-            reflectionsLoading={reflectionsLoading}
-            reflectionsError={reflectionsError}
-            jaculatorias={orderedJaculatorias}
-            selectedJaculatoriaId={activeJaculatoria.id}
-            onSelectJaculatoria={handleSelectJaculatoria}
-            onCopyJaculatoriaText={handleCopyListJaculatoria}
-            copiedJacId={listJacCopiedId}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'reflexiones' && (
+            <ReflectionsAndJaculatorias
+              day={bundle.day}
+              readingCitations={`${activeReadings.primeraLectura.citation} · ${activeReadings.salmoResponsorial.citation} · ${activeReadings.evangelio.citation}`}
+              reflections={reflections}
+              jaculatorias={orderedJaculatorias}
+              selectedJaculatoriaId={activeJaculatoria.id}
+              onSelectJaculatoria={handleSelectJaculatoria}
+              onCopyJaculatoriaText={handleCopyListJaculatoria}
+              copiedJacId={listJacCopiedId}
+            />
+          )}
 
-        {currentRoute === 'moniciones' && (
-          <MonicionesSection
-            day={bundle.day}
-            occasion={occasion}
-            customContext={customContext}
-            onOccasionChange={setOccasion}
-            onCustomContextChange={setCustomContext}
-            onAdaptLocal={handleAdaptMonicionesLocal}
-            onAdaptWithAi={handleAdaptMonicionesAi}
-            moniciones={moniciones}
-            aiLoading={monicionesLoading}
-            aiError={monicionesError}
-            monicionesCopied={monicionesCopied}
-            onCopyMoniciones={handleCopyMoniciones}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'moniciones' && (
+            <MonicionesSection
+              day={bundle.day}
+              occasion={occasion}
+              customContext={customContext}
+              onOccasionChange={setOccasion}
+              onCustomContextChange={setCustomContext}
+              onAdaptLocal={handleAdaptMonicionesLocal}
+              moniciones={moniciones}
+              monicionesCopied={monicionesCopied}
+              onCopyMoniciones={handleCopyMoniciones}
+            />
+          )}
 
-        {currentRoute === 'rituales' && (
-          <RitualesSection
-            rituals={ritualsCatalog}
-            catalogLoading={ritualsCatalogLoading}
-            catalogError={ritualsCatalogError}
-            selectedRitualUrl={selectedRitualUrl}
-            activeDetail={activeRitualDetail}
-            detailLoading={ritualDetailLoading}
-            detailError={ritualDetailError}
-            onSelectRitual={loadRitualDetail}
-            onRefreshCatalog={handleRefreshRitualsCatalog}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'rituales' && (
+            <RitualesSection
+              rituals={ritualsCatalog}
+              catalogLoading={ritualsCatalogLoading}
+              catalogError={ritualsCatalogError}
+              selectedRitualUrl={selectedRitualUrl}
+              activeDetail={activeRitualDetail}
+              detailLoading={ritualDetailLoading}
+              detailError={ritualDetailError}
+              onSelectRitual={loadRitualDetail}
+              onRefreshCatalog={handleRefreshRitualsCatalog}
+              onBackHome={() => navigateTo('inicio')}
+            />
+          )}
 
-        {currentRoute === 'noticias' && (
-          <NewsSection
-            news={newsItems}
-            categoryFilter={newsCategory}
-            onCategoryChange={setNewsCategory}
-            onRefreshLiveNews={handleRefreshLiveNews}
-            newsLoading={newsLoading}
-            newsError={newsError}
-            onBackHome={() => navigateTo('inicio')}
-          />
-        )}
+          {currentRoute === 'noticias' && (
+            <NewsSection
+              news={newsItems}
+              categoryFilter={newsCategory}
+              onCategoryChange={setNewsCategory}
+              onRefreshLiveNews={handleRefreshLiveNews}
+              newsLoading={newsLoading}
+              newsError={newsError}
+              onBackHome={() => navigateTo('inicio')}
+            />
+          )}
+        </Suspense>
       </main>
 
-      <footer className="bg-[#F3EEE3] border-t border-[#DFD5C3] border-b-[3px] border-b-[#9E1C20] py-6 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-3 text-center">
-          <div className="flex items-center justify-center gap-6">
-            <VerbumLogo sizeClassName="w-11 h-11" />
+      <footer className="bg-[#F3EEE3] border-t border-[#DFD5C3] border-b-[3px] border-b-[#9E1C20] py-4 no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-2 text-center">
+          <div className="flex items-center justify-center gap-5">
+            <VerbumLogo sizeClassName="w-10 h-10" />
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#EAE1D0] border border-[#D4C7B2] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#EAE1D0] border border-[#D4C7B2] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowUp className="w-3.5 h-3.5 text-[#9E1C20]" />
               <span>Ir arriba</span>

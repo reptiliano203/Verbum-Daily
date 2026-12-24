@@ -12,6 +12,8 @@ import {
   sanitizeFilenameSlug,
   triggerBlobDownload,
 } from '../lib/downloadHelper';
+import { SectionBackdrop } from './SectionBackdrop';
+import sanctuaryBg from '../assets/images/bg_lecturas_sanctuary_1798093269470.jpg';
 
 interface ReadingsSectionProps {
   day: LiturgicalDayInfo;
@@ -57,12 +59,6 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
   const [includeSegunda, setIncludeSegunda] = useState(true);
   const [includeEvangelio, setIncludeEvangelio] = useState(true);
 
-  const [sourceLoading, setSourceLoading] = useState(false);
-  const [sourceSummary, setSourceSummary] = useState<string | null>(null);
-  const [sourceCitations, setSourceCitations] = useState<
-    Array<{ url: string; title?: string }>
-  >([]);
-  const [sourceError, setSourceError] = useState<string | null>(null);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   const hasSelectedReading =
@@ -93,49 +89,24 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
     }
   };
 
-  const handleConsultSelectedSource = async () => {
-    setSourceLoading(true);
-    setSourceError(null);
-    setSourceSummary(null);
-    setSourceCitations([]);
-    try {
-      const res = await fetch('/api/readings/source', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: day.date,
-          sourceName: activeSource.name,
-          sourceUrl: activeSource.url,
-          celebrationTitle: day.celebrationTitle,
-          readingCitations: `${readings.primeraLectura.citation}, ${readings.salmoResponsorial.citation}, ${readings.evangelio.citation}`,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setSourceError(
-          data.error || `No se pudo consultar ${activeSource.name}.`
-        );
-      } else {
-        setSourceSummary(data.summary || '');
-        setSourceCitations(Array.isArray(data.sources) ? data.sources : []);
-      }
-    } catch {
-      setSourceError('Error de conexión.');
-    } finally {
-      setSourceLoading(false);
-    }
-  };
-
   return (
-    <section id="lecturas" className="py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="lecturas"
+      className="relative isolate overflow-x-clip flex-1 w-full bg-[#EFE7D6]"
+    >
+      <SectionBackdrop
+        imageSrc={sanctuaryBg}
+        imageClassName="opacity-[0.58] saturate-[0.95]"
+        veilClassName="bg-gradient-to-b from-[#FAF7F0]/48 via-[#F4EEE1]/60 to-[#EBE2CE]/78"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Clean Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#DFD5C3]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 px-4 py-3 bg-[#FCFBF7]/90 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm">
           <div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1815] leading-tight">
+            <h1 className="font-serif text-3xl sm:text-[2.15rem] font-semibold text-[#1C1815] leading-tight">
               Lecturas
             </h1>
-            <p className="mt-1 text-xs text-[#5A5046]">{day.formattedDate}</p>
+            <p className="mt-0.5 text-xs text-[#5A5046]">{day.formattedDate}</p>
           </div>
 
           <div
@@ -173,11 +144,11 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
         </div>
 
         {/* Compact 4-source Segmented Bar */}
-        <div className="mt-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="mt-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 px-3 py-1.5 bg-[#FEFDFB]/84 backdrop-blur-[2px] border border-[#DDD4C4] rounded-sm">
           <div
             role="radiogroup"
             aria-label="Fuente de lecturas"
-            className="flex flex-nowrap overflow-x-auto items-center gap-1 border-b border-[#DFD5C3]"
+            className="flex flex-nowrap overflow-x-auto items-center gap-1 border-b border-[#DDD4C4] lg:border-b-0"
           >
             {sources.map((src) => {
               const isSelected = src.id === activeSource.id;
@@ -189,11 +160,9 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                   aria-checked={isSelected}
                   onClick={() => {
                     onSourceChange(src.id);
-                    setSourceSummary(null);
-                    setSourceError(null);
                     setShowLocalFallback(false);
                   }}
-                  className={`px-3 py-2 text-xs font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isSelected
                       ? 'border-[#9E1C20] text-[#9E1C20] font-semibold'
                       : 'border-transparent text-[#5A5046] hover:text-[#1C1815]'
@@ -205,12 +174,12 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={readings.sourceUrl || activeSource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-[#5A5046] hover:text-[#9E1C20] underline underline-offset-4 whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs text-[#5A5046] hover:text-[#9E1C20] underline underline-offset-4 whitespace-nowrap mr-1"
             >
               <span>Ver fuente</span>
               <ExternalLink className="w-3 h-3" />
@@ -220,7 +189,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                 type="button"
                 onClick={onRefreshSourceReadings}
                 disabled={syncLoading}
-                className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#F3EEE3] border border-[#D4C7B2] rounded-sm cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1C1815] bg-[#FFFFFF] hover:bg-[#F1ECE3] border border-[#D4CBB8] rounded-sm cursor-pointer disabled:opacity-60 whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-[#9E1C20] ${syncLoading ? 'animate-spin' : ''}`} />
                 <span>{syncLoading ? 'Cargando…' : 'Actualizar'}</span>
@@ -235,25 +204,16 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                   ? 'Selecciona al menos una lectura para descargar'
                   : 'Descargar lecturas en PDF'
               }
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#F3EEE3] border border-[#D4C7B2] rounded-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5 text-[#9E1C20]" />
+              <Download className="w-3.5 h-3.5" />
               <span>Descargar PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleConsultSelectedSource}
-              disabled={sourceLoading}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm cursor-pointer disabled:opacity-60 whitespace-nowrap"
-            >
-              <RefreshCw className={`w-3 h-3 ${sourceLoading ? 'animate-spin' : ''}`} />
-              <span>{sourceLoading ? 'Consultando…' : 'Síntesis'}</span>
             </button>
           </div>
         </div>
 
         {/* Quiet Inline Toggle Row */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5A5046]">
+        <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 bg-[#FEFDFB]/80 backdrop-blur-[2px] border border-[#DDD4C4] rounded-sm text-xs text-[#4B4138]">
           <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
@@ -300,14 +260,8 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
         </div>
 
         {syncError && (
-          <p role="status" className="mt-3 text-xs text-[#9E1C20]">
+          <p role="status" className="mt-2.5 text-xs text-[#9E1C20]">
             {syncError}
-          </p>
-        )}
-
-        {sourceError && (
-          <p role="alert" className="mt-3 text-xs text-[#9E1C20]">
-            {sourceError}
           </p>
         )}
 
@@ -317,39 +271,9 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
           </p>
         )}
 
-        {sourceSummary && (
-          <div className="mt-4 p-5 border border-[#DFD5C3] bg-[#FCFBF7] rounded-sm">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#DFD5C3]">
-              <h2 className="font-serif text-xl font-semibold text-[#1C1815]">
-                Síntesis — {SHORT_READINGS_SOURCE_LABELS[activeSource.id]}
-              </h2>
-              <span className="font-mono text-xs text-[#9E1C20]">{day.date}</span>
-            </div>
-            <div className="mt-3 text-sm text-[#1C1815] leading-relaxed whitespace-pre-line max-w-prose">
-              {sourceSummary}
-            </div>
-            {sourceCitations.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-[#DFD5C3] flex flex-wrap gap-3">
-                {sourceCitations.map((c) => (
-                  <a
-                    key={c.url}
-                    href={c.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[#9E1C20] hover:underline underline-offset-4"
-                  >
-                    <span>{c.title || c.url}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Two-column Readings & Euchology */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 sm:p-9">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          <div className="lg:col-span-8 bg-[#FEFDFB]/95 backdrop-blur-[2px] border border-[#DDD4C4] rounded-sm p-4 sm:p-6 shadow-[0_1px_4px_rgba(28,24,21,0.05)]">
             {readingsVariant === 'feria' && syncLoading && !hasLiveReadings ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3 text-center">
                 <RefreshCw className="w-5 h-5 text-[#9E1C20] animate-spin" />
@@ -528,11 +452,11 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
             )}
           </div>
 
-          <aside className="lg:col-span-4 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-4 sm:p-5">
+          <aside className="lg:col-span-4 bg-[#F5F0E7]/95 backdrop-blur-[2px] border border-[#D8CEBC] rounded-sm p-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
               Eucología
             </p>
-            <dl className="mt-3 space-y-2 divide-y divide-[#DFD5C3]/70 text-sm">
+            <dl className="mt-2.5 space-y-2 divide-y divide-[#D8CEBC] text-sm">
               <div className="pt-0">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Antífona de entrada</dt>
                 <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.entradaAntiphon}</dd>

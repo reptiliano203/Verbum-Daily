@@ -22,6 +22,8 @@ import {
   sanitizeFilenameSlug,
 } from '../lib/downloadHelper';
 import { PdfOriginalViewer } from './PdfOriginalViewer';
+import { SectionBackdrop } from './SectionBackdrop';
+import damaskBg from '../assets/images/bg_rituales_damask_1798093271408.jpg';
 
 interface RitualesSectionProps {
   rituals: RitualSummary[];
@@ -144,15 +146,23 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
   };
 
   return (
-    <section id="rituales" className="py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="rituales"
+      className="relative isolate overflow-x-clip flex-1 w-full bg-[#EFE7D6]"
+    >
+      <SectionBackdrop
+        imageSrc={damaskBg}
+        imageClassName="opacity-[0.58] saturate-[0.95]"
+        veilClassName="bg-gradient-to-b from-[#FAF7F0]/48 via-[#F4EEE1]/60 to-[#EBE2CE]/78"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Clean Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DFD5C3]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-4 py-3 bg-[#FCFBF7]/90 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm">
           <div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1815] leading-tight">
+            <h1 className="font-serif text-3xl sm:text-[2.15rem] font-semibold text-[#1C1815] leading-tight">
               Rituales
             </h1>
-            <p className="mt-1 text-xs text-[#5A5046]">
+            <p className="mt-0.5 text-xs text-[#5A5046]">
               PDFs originales de{' '}
               <a
                 href="https://liturgiapapal.org/"
@@ -169,7 +179,7 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
             type="button"
             onClick={onRefreshCatalog}
             disabled={catalogLoading}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#F3EEE3] border border-[#D4C7B2] rounded-sm transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto no-print"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#EFE9DC] border border-[#D4C7B2] rounded-sm transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto no-print"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 text-[#9E1C20] ${catalogLoading ? 'animate-spin' : ''}`}
@@ -182,7 +192,7 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
         <div
           role="tablist"
           aria-label="Categorías de rituales"
-          className="mt-5 flex flex-nowrap overflow-x-auto items-center gap-1 border-b border-[#DFD5C3] no-print"
+          className="mt-2.5 flex flex-nowrap overflow-x-auto items-center gap-1 px-2.5 py-0.5 bg-[#FCFBF7]/86 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm no-print"
         >
           {RITUAL_TABS.map((tab) => {
             const isActive = categoryFilter === tab;
@@ -197,7 +207,7 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setCategoryFilter(tab)}
-                className={`px-3 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'border-[#9E1C20] text-[#9E1C20] font-semibold'
                     : 'border-transparent text-[#5A5046] hover:text-[#1C1815]'
@@ -235,14 +245,14 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
         </div>
 
         {/* Two-column Workspace */}
-        <div className="mt-5 lg:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Index Column */}
           <aside
             className={`${
               mobileListOpen ? 'block' : 'hidden'
-            } lg:block lg:col-span-4 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm overflow-hidden no-print`}
+            } lg:block lg:col-span-4 bg-[#FCFBF7]/95 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm overflow-hidden no-print shadow-[0_1px_4px_rgba(28,24,21,0.06)]`}
           >
-            <div className="p-2.5 border-b border-[#DFD5C3] bg-[#F8F5EE]">
+            <div className="p-2 border-b border-[#DFD5C3] bg-[#EFE9DC]">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-[#5A5046] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -251,14 +261,14 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar ritual o libro…"
                   aria-label="Buscar ritual o libro litúrgico"
-                  className="w-full h-9 pl-8 pr-3 text-xs bg-[#FCFBF7] border border-[#D4C7B2] rounded-sm text-[#1C1815] placeholder:text-[#8A7D70] focus:outline-none focus:border-[#9E1C20]"
+                  className="w-full h-8 pl-8 pr-3 text-xs bg-[#FCFBF7] border border-[#D4C7B2] rounded-sm text-[#1C1815] placeholder:text-[#8A7B68] focus:outline-none focus:border-[#9E1C20]"
                 />
               </div>
             </div>
 
-            <ul className="divide-y divide-[#DFD5C3]/70 max-h-[340px] lg:max-h-[680px] overflow-y-auto">
+            <ul className="divide-y divide-[#DFD5C3]/80 max-h-[340px] lg:max-h-[680px] overflow-y-auto">
               {visibleList.length === 0 ? (
-                <li className="px-4 py-8 text-center text-xs text-[#5A5046]">
+                <li className="px-4 py-6 text-center text-xs text-[#5A5046]">
                   Sin resultados.
                 </li>
               ) : (
@@ -273,8 +283,8 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
                           onSelectRitual(item);
                           setMobileListOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                          isSelected ? 'bg-[#F3EEE3]' : 'hover:bg-[#F8F5EE]'
+                        className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer ${
+                          isSelected ? 'bg-[#EFE9DC]' : 'hover:bg-[#F5EFE5]'
                         }`}
                       >
                         <div className="flex items-baseline gap-2">
@@ -311,9 +321,9 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
           </aside>
 
           {/* Right PDF Preview & Direct Original Download */}
-          <div className="lg:col-span-8 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-4 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DFD5C3]">
-              <span className="text-xs font-medium text-[#9E1C20]">{currentCategory}</span>
+          <div className="lg:col-span-8 bg-[#FCFBF7]/95 backdrop-blur-[2px] border border-[#D7CCB5] rounded-sm p-4 sm:p-5 shadow-[0_1px_4px_rgba(28,24,21,0.06)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DCD2BE]">
+              <span className="text-xs font-semibold text-[#9E1C20]">{currentCategory}</span>
               <a
                 href={primaryAtt?.url || currentSourceUrl}
                 target="_blank"
@@ -325,7 +335,7 @@ export const RitualesSection: React.FC<RitualesSectionProps> = ({
               </a>
             </div>
 
-            <h2 className="mt-3 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1815] leading-tight">
+            <h2 className="mt-2.5 font-serif text-2xl sm:text-[1.75rem] font-semibold text-[#1C1815] leading-tight">
               {currentTitle}
             </h2>
 
