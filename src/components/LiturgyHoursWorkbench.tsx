@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -99,6 +99,11 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
   const [showBaseEdition, setShowBaseEdition] = useState(false);
 
   const hasLiveData = Boolean(liveHourData && liveHourData.sections.length > 0);
+
+  useEffect(() => {
+    setShowBaseEdition(false);
+  }, [day.date, selectedHour, selectedSubHour, selectedSourceId, hasLiveData]);
+
   const showingLiveText = hasLiveData && !showBaseEdition;
   // Never silently flash the different local translation while GitHub/live source is actively loading
   const awaitingLiveText = syncLoading && !hasLiveData && !showBaseEdition;

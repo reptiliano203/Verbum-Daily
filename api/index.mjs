@@ -5753,15 +5753,18 @@ function createApiApp() {
     });
     return { promise, resolve };
   }
-  const READINGS_CACHE_TTL_MS = 30 * 60 * 1e3;
-  const LITURGY_CACHE_TTL_MS = 60 * 60 * 1e3;
-  const SANTORAL_CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
-  const ANGELUS_CACHE_TTL_MS = 45 * 60 * 1e3;
-  const ARTWORK_CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
+  const READINGS_CACHE_TTL_MS = 2 * 60 * 1e3;
+  const LITURGY_CACHE_TTL_MS = 2 * 60 * 1e3;
+  const SANTORAL_CACHE_TTL_MS = 10 * 60 * 1e3;
+  const ANGELUS_CACHE_TTL_MS = 5 * 60 * 1e3;
+  const ARTWORK_CACHE_TTL_MS = 30 * 60 * 1e3;
+  const NEWS_CACHE_TTL_MS = 2 * 60 * 1e3;
+  const RITUAL_DETAIL_CACHE_TTL_MS = 10 * 60 * 1e3;
   const router = express.Router();
   router.use(apiGeneralLimiter);
   router.use((_req, res, next) => {
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    res.setHeader("Cache-Control", "no-store");
     next();
   });
   router.get("/health", (_req, res) => {
@@ -5956,9 +5959,11 @@ function createApiApp() {
           sendLiturgyJson(gh);
           return;
         }
-        res.status(404).json({
+        const ghNotFoundBody = {
           error: `No se encontr\xF3 la hora ${hour} del ${rawDate} en Liturgia de las Horas (GitHub).`
-        });
+        };
+        settleLiturgy(404, ghNotFoundBody);
+        res.status(404).json(ghNotFoundBody);
         return;
       }
       if (sourceId === "oracion_horas") {
@@ -5977,9 +5982,11 @@ function createApiApp() {
           });
           return;
         }
-        res.status(404).json({
+        const blogNotFoundBody = {
           error: `No se encontr\xF3 la entrada del ${rawDate} en Oraci\xF3n de las Horas.`
-        });
+        };
+        settleLiturgy(404, blogNotFoundBody);
+        res.status(404).json(blogNotFoundBody);
         return;
       }
       const ghSupplement = await fetchGitHub();
@@ -6193,7 +6200,9 @@ function createApiApp() {
           });
           return;
         }
-        res.status(404).json({ error: "No hay lecturas en l\xEDnea disponibles para esa fecha." });
+        const notFoundBody2 = { error: "No hay lecturas en l\xEDnea disponibles para esa fecha." };
+        settleReadings(404, notFoundBody2);
+        res.status(404).json(notFoundBody2);
         return;
       }
       if (sourceId === "arquidiocesis_gdl") {
@@ -6229,7 +6238,9 @@ function createApiApp() {
           });
           return;
         }
-        res.status(404).json({ error: "No hay lecturas en l\xEDnea disponibles para esa fecha." });
+        const notFoundBody2 = { error: "No hay lecturas en l\xEDnea disponibles para esa fecha." };
+        settleReadings(404, notFoundBody2);
+        res.status(404).json(notFoundBody2);
         return;
       }
       if (sourceId === "dominicos") {
@@ -6265,7 +6276,9 @@ function createApiApp() {
           });
           return;
         }
-        res.status(404).json({ error: "No se encontraron lecturas en Dominicos para esa fecha." });
+        const notFoundBody2 = { error: "No se encontraron lecturas en Dominicos para esa fecha." };
+        settleReadings(404, notFoundBody2);
+        res.status(404).json(notFoundBody2);
         return;
       }
       const [vnPage, gdlData] = await Promise.all([fetchPage(vnUrl), fetchGdlFull()]);
@@ -6777,7 +6790,7 @@ ${readingExcerpts}` : "",
           ]
         };
         newsCache = {
-          expiresAt: Date.now() + 10 * 60 * 1e3,
+          expiresAt: Date.now() + NEWS_CACHE_TTL_MS,
           payload
         };
         res.json(payload);
@@ -7344,9 +7357,11 @@ ${readingExcerpts}` : "",
         evangelizoSaints
       );
       if (mergedSaints.length === 0) {
-        res.status(404).json({
+        const notFoundBody = {
           error: "No se encontraron entradas del santoral para la fecha seleccionada."
-        });
+        };
+        settleSantoral(404, notFoundBody);
+        res.status(404).json(notFoundBody);
         return;
       }
       if (!mergedSaints.some((s) => Boolean(s.imageUrl))) {
@@ -7474,13 +7489,14 @@ ${readingExcerpts}` : "",
       };
     };
     try {
-      const cached = ritualDetailCache.get(safeUrl);
+      const forceRitualRefresh = req.body?.force === true;
+      const cached = !forceRitualRefresh ? ritualDetailCache.get(safeUrl) : void 0;
       if (cached && cached.expiresAt > Date.now()) {
         res.setHeader("X-Cache", "HIT");
         res.json({ ritual: cached.detail });
         return;
       }
-      res.setHeader("X-Cache", "MISS");
+      res.setHeader("X-Cache", forceRitualRefresh ? "BYPASS" : "MISS");
       const page = await fetchSafePageHtml(safeUrl, 8e3);
       if (page.ok) {
         const detail = parseLiturgiaPapalRitualArticle(page.html, safeUrl, category);
@@ -7491,7 +7507,7 @@ ${readingExcerpts}` : "",
             ritualDetailCache,
             safeUrl,
             {
-              expiresAt: Date.now() + 30 * 60 * 1e3,
+              expiresAt: Date.now() + RITUAL_DETAIL_CACHE_TTL_MS,
               detail: mergedDetail
             },
             MAX_RITUAL_DETAIL_CACHE

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, ExternalLink, RefreshCw } from 'lucide-react';
 import type {
   DailyReadings,
@@ -53,6 +53,10 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
   const sources = buildReadingsSourcesForDate(day.date);
   const activeSource = sources.find((s) => s.id === selectedSourceId) ?? sources[0];
   const [showLocalFallback, setShowLocalFallback] = useState(false);
+
+  useEffect(() => {
+    setShowLocalFallback(false);
+  }, [day.date, readingsVariant, selectedSourceId, hasLiveReadings]);
 
   const [includePrimera, setIncludePrimera] = useState(true);
   const [includeSalmo, setIncludeSalmo] = useState(true);

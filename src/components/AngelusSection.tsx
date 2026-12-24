@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import type { AngelusEntry, LiturgicalDayInfo } from '../types/liturgy';
 import { SafeImage } from './SafeImage';
@@ -24,6 +24,10 @@ export const AngelusSection: React.FC<AngelusSectionProps> = ({
   const [prayerMode, setPrayerMode] = useState<'angelus' | 'regina'>(
     isEasterSeason ? 'regina' : 'angelus'
   );
+
+  useEffect(() => {
+    setPrayerMode(isEasterSeason ? 'regina' : 'angelus');
+  }, [isEasterSeason]);
 
   const featured = entries[0];
   const recent = entries.slice(1);
