@@ -4,6 +4,9 @@
   --font-serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "EB Garamond", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --leading-relaxed: 1.38;
+  --leading-normal: 1.32;
+  --leading-snug: 1.24;
 }
 
 @layer base {
@@ -21,8 +24,8 @@
   }
 
   body {
-    font-size: 1.08rem;
-    line-height: 1.65;
+    font-size: 1.05rem;
+    line-height: 1.4;
   }
 }
 

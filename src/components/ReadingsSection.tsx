@@ -381,7 +381,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                 </div>
               </div>
             ) : (
-            <div className="space-y-8 divide-y divide-[#DFD5C3]/70">
+            <div className="space-y-5 divide-y divide-[#DFD5C3]/70">
               {includePrimera && (
                 <article>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -392,10 +392,10 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                       {readings.primeraLectura.citation}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815]">
+                  <h2 className="mt-1 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815] leading-tight">
                     {readings.primeraLectura.title}
                   </h2>
-                  <div className="mt-3 space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                  <div className="mt-2 space-y-1.5 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.35] max-w-prose">
                     {readings.primeraLectura.paragraphs.map((p, idx) => (
                       <p key={`pl-${idx}`}>{p}</p>
                     ))}
@@ -404,7 +404,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
               )}
 
               {includeSalmo && (
-                <article className={includePrimera ? 'pt-6' : ''}>
+                <article className={includePrimera ? 'pt-4' : ''}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                       {readings.salmoResponsorial.label}
@@ -414,13 +414,13 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                     </span>
                   </div>
                   {readings.salmoResponsorial.response && (
-                    <p className="mt-2 font-serif italic text-[17px] text-[#1C1815]">
+                    <p className="mt-1.5 font-serif italic text-[16.5px] text-[#1C1815] leading-[1.3]">
                       <span className="not-italic font-semibold text-[#9E1C20] mr-1.5">R/.</span>
                       {readings.salmoResponsorial.response.replace(/^R\/\.?\s*/i, '')}
                     </p>
                   )}
                   {readings.salmoResponsorial.stanzas && readings.salmoResponsorial.stanzas.length > 0 ? (
-                    <div className="mt-3 space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                    <div className="mt-2 space-y-1.5 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32] max-w-prose">
                       {readings.salmoResponsorial.stanzas.map((stanza, idx) => (
                         <p key={`sr-stanza-${idx}`} className="whitespace-pre-line">
                           {stanza}
@@ -428,7 +428,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="mt-3 space-y-2.5 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                    <div className="mt-2 space-y-1.5 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32] max-w-prose">
                       {readings.salmoResponsorial.paragraphs.map((p, idx) => (
                         <p key={`sr-p-${idx}`}>{p}</p>
                       ))}
@@ -438,7 +438,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
               )}
 
               {readings.segundaLectura && includeSegunda && (
-                <article className="pt-6">
+                <article className="pt-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                       {readings.segundaLectura.label}
@@ -447,10 +447,10 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                       {readings.segundaLectura.citation}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815]">
+                  <h2 className="mt-1 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815] leading-tight">
                     {readings.segundaLectura.title}
                   </h2>
-                  <div className="mt-3 space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                  <div className="mt-2 space-y-1.5 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.35] max-w-prose">
                     {readings.segundaLectura.paragraphs.map((p, idx) => (
                       <p key={`sl-${idx}`}>{p}</p>
                     ))}
@@ -460,16 +460,16 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
 
               {includeEvangelio && (
                 <>
-                  <article className="pt-6">
+                  <article className="pt-4">
                     <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                       Aclamación
                     </p>
-                    <p className="mt-1.5 font-serif italic text-[17px] text-[#1C1815]">
+                    <p className="mt-1 font-serif italic text-[16.5px] text-[#1C1815] leading-[1.32]">
                       {readings.aclamacion}
                     </p>
                   </article>
 
-                  <article className="pt-6">
+                  <article className="pt-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                         {readings.evangelio.label}
@@ -478,16 +478,16 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                         {readings.evangelio.citation}
                       </span>
                     </div>
-                    <h2 className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815]">
+                    <h2 className="mt-1 font-serif text-xl sm:text-2xl font-semibold text-[#1C1815] leading-tight">
                       {readings.evangelio.title}
                     </h2>
-                    <div className="mt-3 space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                    <div className="mt-2 space-y-1.5 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.35] max-w-prose">
                       {readings.evangelio.paragraphs.map((p, idx) => (
                         <p
                           key={`ev-${idx}`}
                           className={
                             idx === 0
-                              ? 'first-letter:text-4xl first-letter:font-serif first-letter:font-semibold first-letter:text-[#9E1C20] first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:leading-none'
+                              ? 'first-letter:text-4xl first-letter:font-serif first-letter:font-semibold first-letter:text-[#9E1C20] first-letter:float-left first-letter:mr-2 first-letter:mt-0.5 first-letter:leading-none'
                               : undefined
                           }
                         >
@@ -501,7 +501,7 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
 
               {readings.sourceReflectionParagraphs &&
                 readings.sourceReflectionParagraphs.length > 0 && (
-                  <article className="pt-6">
+                  <article className="pt-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                         Comentario
@@ -513,11 +513,11 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
                       )}
                     </div>
                     {readings.sourceReflectionTitle && (
-                      <h2 className="mt-1.5 font-serif text-xl font-semibold text-[#1C1815]">
+                      <h2 className="mt-1 font-serif text-xl font-semibold text-[#1C1815] leading-tight">
                         {readings.sourceReflectionTitle}
                       </h2>
                     )}
-                    <div className="mt-3 space-y-3 text-sm sm:text-base text-[#5A5046] leading-relaxed max-w-prose">
+                    <div className="mt-2 space-y-1.5 text-sm sm:text-base text-[#5A5046] leading-[1.35] max-w-prose">
                       {readings.sourceReflectionParagraphs.map((p, idx) => (
                         <p key={`src-ref-${idx}`}>{p}</p>
                       ))}
@@ -528,34 +528,34 @@ export const ReadingsSection: React.FC<ReadingsSectionProps> = ({
             )}
           </div>
 
-          <aside className="lg:col-span-4 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-5 sm:p-6">
+          <aside className="lg:col-span-4 bg-[#FCFBF7] border border-[#DFD5C3] rounded-sm p-4 sm:p-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
               Eucología
             </p>
-            <dl className="mt-4 space-y-3 divide-y divide-[#DFD5C3]/70 text-sm">
+            <dl className="mt-3 space-y-2 divide-y divide-[#DFD5C3]/70 text-sm">
               <div className="pt-0">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Antífona de entrada</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.entradaAntiphon}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.entradaAntiphon}</dd>
               </div>
-              <div className="pt-3">
+              <div className="pt-2">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Oración colecta</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.colecta}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.colecta}</dd>
               </div>
-              <div className="pt-3">
+              <div className="pt-2">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Sobre las ofrendas</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.sobreLasOfrendas}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.sobreLasOfrendas}</dd>
               </div>
-              <div className="pt-3">
+              <div className="pt-2">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Prefacio</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.prefacio}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.prefacio}</dd>
               </div>
-              <div className="pt-3">
+              <div className="pt-2">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Antífona de comunión</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.comunionAntiphon}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.comunionAntiphon}</dd>
               </div>
-              <div className="pt-3">
+              <div className="pt-2">
                 <dt className="text-xs font-semibold text-[#9E1C20]">Después de la comunión</dt>
-                <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.despuesDeLaComunion}</dd>
+                <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.despuesDeLaComunion}</dd>
               </div>
             </dl>
           </aside>

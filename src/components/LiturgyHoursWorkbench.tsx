@@ -332,24 +332,24 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
             )}
 
             {showingLiveText && liveHourData && (
-              <div className="mt-6 space-y-7 divide-y divide-[#DFD5C3]/70">
+              <div className="mt-4 space-y-4 divide-y divide-[#DFD5C3]/70">
                 {liveHourData.sections.map((section, sIdx) => (
-                  <div key={`live-sec-${sIdx}`} className="pt-6 first:pt-0 space-y-2">
+                  <div key={`live-sec-${sIdx}`} className="pt-3.5 first:pt-0 space-y-1.5">
                     {section.rubricHeading && (
-                      <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#9E1C20] tracking-wide">
+                      <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#9E1C20] leading-tight tracking-wide">
                         {section.rubricHeading}
                       </h3>
                     )}
-                    <div className="space-y-1 max-w-prose">
+                    <div className="space-y-0.5 max-w-prose">
                       {section.lines.map((line, lIdx) => {
                         if (!line.text) {
-                          return <div key={`sp-${sIdx}-${lIdx}`} className="h-3" aria-hidden="true" />;
+                          return <div key={`sp-${sIdx}-${lIdx}`} className="h-2" aria-hidden="true" />;
                         }
                         if (line.rubricPrefix) {
                           return (
                             <p
                               key={`ln-${sIdx}-${lIdx}`}
-                              className="font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed"
+                              className="font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32]"
                             >
                               <span className="font-semibold text-[#9E1C20] mr-1.5">
                                 {line.rubricPrefix}
@@ -362,7 +362,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                           return (
                             <p
                               key={`ln-${sIdx}-${lIdx}`}
-                              className="text-sm italic text-[#9E1C20] leading-relaxed"
+                              className="text-sm italic text-[#9E1C20] leading-[1.3]"
                             >
                               {line.text}
                             </p>
@@ -371,7 +371,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                         return (
                           <p
                             key={`ln-${sIdx}-${lIdx}`}
-                            className="font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed"
+                            className="font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32]"
                           >
                             {line.text}
                           </p>
@@ -384,26 +384,26 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
             )}
 
             {!showingLiveText && !awaitingLiveText && (
-              <div className="mt-6 space-y-8 divide-y divide-[#DFD5C3]/70">
-                <div className="space-y-2">
+              <div className="mt-4 space-y-5 divide-y divide-[#DFD5C3]/70">
+                <div className="space-y-1">
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                     Invocación inicial
                   </h3>
-                  <p className="font-serif text-[17px] sm:text-lg text-[#1C1815] whitespace-pre-line leading-relaxed">
+                  <p className="font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] whitespace-pre-line leading-[1.32]">
                     {hourPrep.openingVerse}
                   </p>
                 </div>
 
                 {hourPrep.invitatory && (
-                  <div className="pt-6 space-y-3">
+                  <div className="pt-4 space-y-2">
                     <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                       Invitatorio — {hourPrep.invitatory.psalmTitle}
                     </h3>
-                    <p className="text-sm text-[#1C1815]">
+                    <p className="text-sm text-[#1C1815] leading-[1.3]">
                       <span className="font-semibold text-[#9E1C20]">Ant. </span>
                       {hourPrep.invitatory.antiphon}
                     </p>
-                    <div className="space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed">
+                    <div className="space-y-2 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32]">
                       {hourPrep.invitatory.stanzas.map((stanza, idx) => (
                         <p key={`inv-stanza-${idx}`} className="whitespace-pre-line">
                           {stanza}
@@ -413,11 +413,11 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                   </div>
                 )}
 
-                <div className="pt-6 space-y-3">
+                <div className="pt-4 space-y-2">
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                     Himno — {hourPrep.hymn.title}
                   </h3>
-                  <div className="space-y-3 font-serif italic text-[17px] sm:text-lg text-[#1C1815] leading-relaxed">
+                  <div className="space-y-2 font-serif italic text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32]">
                     {hourPrep.hymn.stanzas.map((stanza, idx) => (
                       <p key={`hymn-stanza-${idx}`} className="whitespace-pre-line">
                         {stanza}
@@ -426,31 +426,31 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-6 space-y-6">
+                <div className="pt-4 space-y-4">
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                     Salmodia
                   </h3>
-                  <div className="space-y-7 divide-y divide-[#DFD5C3]/60">
+                  <div className="space-y-5 divide-y divide-[#DFD5C3]/60">
                     {hourPrep.psalms.map((psalm, index) => (
-                      <article key={psalm.reference} className="pt-5 first:pt-0 space-y-3">
+                      <article key={psalm.reference} className="pt-3.5 first:pt-0 space-y-2">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h4 className="font-serif text-xl font-semibold text-[#1C1815]">
+                          <h4 className="font-serif text-xl font-semibold text-[#1C1815] leading-tight">
                             {psalm.reference} — {psalm.title}
                           </h4>
                           <span className="text-xs text-[#9E1C20]">{psalm.tone}</span>
                         </div>
-                        <p className="text-sm text-[#1C1815]">
+                        <p className="text-sm text-[#1C1815] leading-[1.3]">
                           <span className="font-semibold text-[#9E1C20]">Ant. {index + 1}: </span>
                           {psalm.antiphon}
                         </p>
-                        <div className="space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                        <div className="space-y-2 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32] max-w-prose">
                           {psalm.stanzas.map((stanza, sIdx) => (
                             <p key={`${psalm.reference}-s-${sIdx}`} className="whitespace-pre-line">
                               {stanza}
                             </p>
                           ))}
                         </div>
-                        <p className="font-serif italic text-base text-[#5A5046] whitespace-pre-line">
+                        <p className="font-serif italic text-[15px] text-[#5A5046] whitespace-pre-line leading-[1.3]">
                           {psalm.doxology}
                         </p>
                       </article>
@@ -458,7 +458,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-6 space-y-3">
+                <div className="pt-4 space-y-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                       {hourPrep.shortReading.label}
@@ -467,7 +467,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                       {hourPrep.shortReading.citation}
                     </span>
                   </div>
-                  <div className="space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                  <div className="space-y-2 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.34] max-w-prose">
                     {hourPrep.shortReading.paragraphs.map((p, idx) => (
                       <p key={`sr-p-${idx}`}>{p}</p>
                     ))}
@@ -475,7 +475,7 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                 </div>
 
                 {hourPrep.canticle && (
-                  <div className="pt-6 space-y-3">
+                  <div className="pt-4 space-y-2">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                         {hourPrep.canticle.name}
@@ -484,11 +484,11 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                         {hourPrep.canticle.reference}
                       </span>
                     </div>
-                    <p className="text-sm text-[#1C1815]">
+                    <p className="text-sm text-[#1C1815] leading-[1.3]">
                       <span className="font-semibold text-[#9E1C20]">Ant. </span>
                       {hourPrep.canticle.antiphon}
                     </p>
-                    <div className="space-y-3 font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                    <div className="space-y-2 font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.32] max-w-prose">
                       {hourPrep.canticle.stanzas.map((stanza, idx) => (
                         <p key={`cant-s-${idx}`} className="whitespace-pre-line">
                           {stanza}
@@ -498,14 +498,14 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
                   </div>
                 )}
 
-                <div className="pt-6 space-y-3">
+                <div className="pt-4 space-y-2">
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                     Oración conclusiva
                   </h3>
-                  <p className="font-serif text-[17px] sm:text-lg text-[#1C1815] leading-relaxed max-w-prose">
+                  <p className="font-serif text-[16.5px] sm:text-[17px] text-[#1C1815] leading-[1.34] max-w-prose">
                     {hourPrep.concludingPrayer}
                   </p>
-                  <p className="font-serif text-base text-[#5A5046] whitespace-pre-line">
+                  <p className="font-serif text-[15px] text-[#5A5046] whitespace-pre-line leading-[1.3]">
                     {hourPrep.blessingAndDismissal}
                   </p>
                 </div>
@@ -519,26 +519,26 @@ export const LiturgyHoursWorkbench: React.FC<LiturgyHoursWorkbenchProps> = ({
               <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1C20]">
                 Eucología del día
               </p>
-              <dl className="mt-4 space-y-3 divide-y divide-[#DFD5C3]/70 text-sm">
+              <dl className="mt-3 space-y-2 divide-y divide-[#DFD5C3]/70 text-sm">
                 <div className="pt-0">
                   <dt className="font-semibold text-[#9E1C20] text-xs">Antífona de entrada</dt>
-                  <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.entradaAntiphon}</dd>
+                  <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.entradaAntiphon}</dd>
                 </div>
-                <div className="pt-3">
+                <div className="pt-2">
                   <dt className="font-semibold text-[#9E1C20] text-xs">Oración colecta</dt>
-                  <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.colecta}</dd>
+                  <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.colecta}</dd>
                 </div>
-                <div className="pt-3">
+                <div className="pt-2">
                   <dt className="font-semibold text-[#9E1C20] text-xs">Sobre las ofrendas</dt>
-                  <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.sobreLasOfrendas}</dd>
+                  <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.sobreLasOfrendas}</dd>
                 </div>
-                <div className="pt-3">
+                <div className="pt-2">
                   <dt className="font-semibold text-[#9E1C20] text-xs">Antífona de comunión</dt>
-                  <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.comunionAntiphon}</dd>
+                  <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.comunionAntiphon}</dd>
                 </div>
-                <div className="pt-3">
+                <div className="pt-2">
                   <dt className="font-semibold text-[#9E1C20] text-xs">Después de la comunión</dt>
-                  <dd className="mt-1 text-[#1C1815] leading-relaxed">{euchology.despuesDeLaComunion}</dd>
+                  <dd className="mt-0.5 text-[#1C1815] leading-[1.32]">{euchology.despuesDeLaComunion}</dd>
                 </div>
               </dl>
             </div>
