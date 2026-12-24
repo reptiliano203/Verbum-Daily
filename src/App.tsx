@@ -1126,7 +1126,7 @@ export default function App() {
       <footer className="bg-[#F3EEE3] border-t border-[#DFD5C3] border-b-[3px] border-b-[#9E1C20] py-6 no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-3 text-center">
           <div className="flex items-center justify-center gap-6">
-            <VerbumLogo sizeClassName="w-10 h-10" />
+            <VerbumLogo sizeClassName="w-11 h-11" />
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

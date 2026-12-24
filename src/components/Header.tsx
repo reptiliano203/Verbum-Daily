@@ -36,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-current={currentRoute === 'inicio' ? 'page' : undefined}
           className="inline-flex items-center whitespace-nowrap shrink-0 py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9E1C20]"
         >
-          <VerbumLogo sizeClassName="w-9 h-9 lg:w-10 lg:h-10" />
+          <VerbumLogo sizeClassName="w-10 h-10 lg:w-11 lg:h-11" />
         </a>
 
         <nav
