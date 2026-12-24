@@ -22,12 +22,14 @@ interface PdfOriginalViewerProps {
   title: string;
   pdfUrl: string;
   filenameBase?: string;
+  hideDownloadButton?: boolean;
 }
 
 export const PdfOriginalViewer: React.FC<PdfOriginalViewerProps> = ({
   title,
   pdfUrl,
   filenameBase,
+  hideDownloadButton = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -220,7 +222,7 @@ export const PdfOriginalViewer: React.FC<PdfOriginalViewerProps> = ({
     <div className="border border-[#D4C7B2] bg-[#F3EEE3] rounded-sm overflow-hidden">
       {/* Compact Viewer Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#EFE9DC] border-b border-[#D4C7B2]">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleGoPage(pageNum - 1)}
@@ -236,7 +238,7 @@ export const PdfOriginalViewer: React.FC<PdfOriginalViewerProps> = ({
               const parsed = Number.parseInt(pageInput, 10);
               if (Number.isFinite(parsed)) handleGoPage(parsed);
             }}
-            className="inline-flex items-center gap-1 text-xs text-[#5A5046]"
+            className="inline-flex items-center gap-1.5 text-xs text-[#5A5046]"
           >
             <input
               type="text"
@@ -296,24 +298,26 @@ export const PdfOriginalViewer: React.FC<PdfOriginalViewerProps> = ({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-medium text-[#1C1815] bg-[#FCFBF7] hover:bg-[#F3EEE3] border border-[#D4C7B2] rounded-sm whitespace-nowrap"
           >
-            <span>Abrir</span>
+            <span>Pantalla completa</span>
             <ExternalLink className="w-3 h-3 text-[#9E1C20]" />
           </a>
 
-          <button
-            type="button"
-            onClick={() => void handleDownload()}
-            disabled={downloading}
-            aria-label={`Descargar ${slug}.pdf`}
-            className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm whitespace-nowrap cursor-pointer disabled:opacity-60"
-          >
-            {downloading ? (
-              <RefreshCw className="w-3 h-3 animate-spin" />
-            ) : (
-              <Download className="w-3 h-3" />
-            )}
-            <span>{downloading ? '…' : 'PDF'}</span>
-          </button>
+          {!hideDownloadButton && (
+            <button
+              type="button"
+              onClick={() => void handleDownload()}
+              disabled={downloading}
+              aria-label={`Descargar ${slug}.pdf`}
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-semibold text-[#FCFBF7] bg-[#9E1C20] hover:bg-[#7D1418] rounded-sm whitespace-nowrap cursor-pointer disabled:opacity-60"
+            >
+              {downloading ? (
+                <RefreshCw className="w-3 h-3 animate-spin" />
+              ) : (
+                <Download className="w-3 h-3" />
+              )}
+              <span>{downloading ? '…' : 'PDF'}</span>
+            </button>
+          )}
         </div>
       </div>
 

@@ -235,3 +235,64 @@ export function parseLiturgiaPapalRitualArticle(
     sections,
   };
 }
+
+export const RITUAL_GROUP_ORDER: Exclude<RitualCategory, 'Todos'>[] = [
+  'Sacramentos',
+  'Libros y Rituales',
+  'Sacramentales',
+  'Liturgia Episcopal',
+  'Ritos del Año',
+];
+
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export interface RitualCatalogGroup {
+  category: Exclude<RitualCategory, 'Todos'>;
+  items: RitualSummary[];
+}
+
+export function filterAndGroupRituals(
+  rituals: RitualSummary[],
+  categoryFilter: RitualCategory,
+  searchQuery: string
+): { flat: RitualSummary[]; groups: RitualCatalogGroup[] } {
+  const normalizedQuery = normalizeSearchText(searchQuery);
+
+  const flat = rituals.filter((item) => {
+    if (categoryFilter !== 'Todos' && item.category !== categoryFilter) {
+      return false;
+    }
+    if (!normalizedQuery) return true;
+    const haystack = normalizeSearchText(`${item.title} ${item.category}`);
+    return haystack.includes(normalizedQuery);
+  });
+
+  const bucketMap = new Map<Exclude<RitualCategory, 'Todos'>, RitualSummary[]>();
+  for (const cat of RITUAL_GROUP_ORDER) {
+    bucketMap.set(cat, []);
+  }
+  for (const item of flat) {
+    const existing = bucketMap.get(item.category);
+    if (existing) {
+      existing.push(item);
+    } else {
+      bucketMap.set(item.category, [item]);
+    }
+  }
+
+  const groups: RitualCatalogGroup[] = [];
+  for (const [category, items] of bucketMap.entries()) {
+    if (items.length > 0) {
+      groups.push({ category, items });
+    }
+  }
+
+  return { flat, groups };
+}
+

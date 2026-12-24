@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  filterAndGroupRituals,
   isSafeLiturgiaPapalPdfUrl,
   isSafeLiturgiaPapalUrl,
+  normalizeSearchText,
   parseLiturgiaPapalCategoryList,
   parseLiturgiaPapalRitualArticle,
 } from './ritualesParser';
+import type { RitualSummary } from '../types/liturgy';
 
 test('isSafeLiturgiaPapalUrl strictly allows liturgiapapal.org URLs only', () => {
   assert.equal(
@@ -126,3 +129,47 @@ test('isSafeLiturgiaPapalPdfUrl and parseLiturgiaPapalRitualArticle extract only
     },
   ]);
 });
+
+test('filterAndGroupRituals handles accent-insensitive search and canonical category grouping', () => {
+  const sample: RitualSummary[] = [
+    {
+      id: '1',
+      title: 'Ritual de la Unción de los enfermos',
+      category: 'Sacramentos',
+      url: 'https://liturgiapapal.org/1.html',
+      sourceName: 'LP',
+    },
+    {
+      id: '2',
+      title: 'Bendicional',
+      category: 'Sacramentales',
+      url: 'https://liturgiapapal.org/2.html',
+      sourceName: 'LP',
+    },
+    {
+      id: '3',
+      title: 'Ceremonial de los Obispos',
+      category: 'Liturgia Episcopal',
+      url: 'https://liturgiapapal.org/3.html',
+      sourceName: 'LP',
+    },
+  ];
+
+  assert.equal(normalizeSearchText('Unción'), 'uncion');
+
+  const allGrouped = filterAndGroupRituals(sample, 'Todos', '');
+  assert.equal(allGrouped.flat.length, 3);
+  assert.deepEqual(
+    allGrouped.groups.map((g) => g.category),
+    ['Sacramentos', 'Sacramentales', 'Liturgia Episcopal']
+  );
+
+  const searchResult = filterAndGroupRituals(sample, 'Todos', 'uncion');
+  assert.equal(searchResult.flat.length, 1);
+  assert.equal(searchResult.flat[0].id, '1');
+
+  const categoryFiltered = filterAndGroupRituals(sample, 'Sacramentales', '');
+  assert.equal(categoryFiltered.groups.length, 1);
+  assert.equal(categoryFiltered.groups[0].category, 'Sacramentales');
+});
+
