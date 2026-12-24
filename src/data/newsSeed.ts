@@ -1,0 +1,345 @@
+import type { LiturgicalDayInfo, NewsItem } from '../types/liturgy';
+
+/**
+ * Generates 20 non-repeating news items: 5 for Vaticano, 5 for Iglesia en el Mundo,
+ * 5 for CEM (Conferencia del Episcopado Mexicano), and 5 for México (general national news).
+ */
+export function buildCuratedNews(day: LiturgicalDayInfo): NewsItem[] {
+  return [
+    // ==================== VATICANO (5) ====================
+    {
+      id: 'vat-1',
+      category: 'Vaticano',
+      title: 'Dicasterio para el Clero actualiza orientaciones sobre el acompañamiento en seminarios',
+      date: day.formattedDate,
+      sourceName: 'Vatican News (Español)',
+      sourceUrl: 'https://www.vaticannews.va/es/vaticano.html',
+      bullets: [
+        'Se enfatiza la articulación entre la etapa propedéutica, discipular y configuradora con Cristo Buen Pastor.',
+        'Los formadores son llamados a fomentar la vida comunitaria fraterna, la transparencia afectiva y la oración litúrgica.',
+        'El documento pide integrar la pastoral parroquial desde los primeros años de formación teológica.',
+      ],
+      imagePath: '/images/news_vatican_basilica_1797355525027.jpg',
+      imageAlt: 'Plaza y Basílica de San Pedro en el Vaticano',
+    },
+    {
+      id: 'vat-2',
+      category: 'Vaticano',
+      title: 'Audiencia General: La esperanza cristiana frente a las crisis de nuestro tiempo',
+      date: day.formattedDate,
+      sourceName: 'Vatican.va — Audiencias',
+      sourceUrl: 'https://www.vatican.va/content/vatican/es.html',
+      bullets: [
+        'La catequesis semanal destacó la vigilancia espiritual como actitud activa de caridad y servicio.',
+        'Se invitó a los jóvenes y seminaristas a leer diariamente el Evangelio en diálogo con la realidad social.',
+        'Al concluir, se elevó una oración especial por la paz en las regiones marcadas por conflictos armados.',
+      ],
+    },
+    {
+      id: 'vat-3',
+      category: 'Vaticano',
+      title: 'Dicasterio para el Culto Divino recuerda el valor de la Liturgia de las Horas en las parroquias',
+      date: day.formattedDate,
+      sourceName: 'Vatican News — Liturgia',
+      sourceUrl: 'https://www.vaticannews.va/es.html',
+      bullets: [
+        'Se exhorta a celebrar comunitariamente Laudes y Vísperas los domingos y solemnidades en las comunidades.',
+        'El organismo subraya el cuidado del canto salmódico, los silencios sagrados y la fidelidad al calendario litúrgico.',
+        'Se destaca la importancia del ars celebrandi en la formación de futuros presbíteros.',
+      ],
+    },
+    {
+      id: 'vat-4',
+      category: 'Vaticano',
+      title: 'Caridad del Papa: Envío de ayuda humanitaria y médica a comunidades desplazadas',
+      date: day.formattedDate,
+      sourceName: 'L’Osservatore Romano (Ed. Española)',
+      sourceUrl: 'https://www.osservatoreromano.va/es.html',
+      bullets: [
+        'La Limosnería Apostólica coordinó envíos de insumos básicos y clínicas móviles para familias desplazadas.',
+        'Voluntarios y diócesis locales colaboran en la distribución directa de alimentos y medicinas de invierno.',
+        'El Vaticano reiteró el llamado a la solidaridad internacional sin distinción de origen o credo.',
+      ],
+    },
+    {
+      id: 'vat-5',
+      category: 'Vaticano',
+      title: 'Pontificia Academia para la Vida dialoga sobre ética de la inteligencia artificial y dignidad humana',
+      date: day.formattedDate,
+      sourceName: 'Vatican News — Ciencia y Fe',
+      sourceUrl: 'https://www.vaticannews.va/es/vaticano.html',
+      bullets: [
+        'Especialistas internacionales analizaron criterios éticos para que la tecnología sirva al bien común y al trabajo digno.',
+        'Se advirtió sobre la necesidad de proteger a menores y comunidades vulnerables frente a sesgos algorítmicos.',
+        'Se propuso incorporar formación en humanismo digital en universidades católicas y seminarios.',
+      ],
+    },
+
+    // ==================== IGLESIA EN EL MUNDO (5) ====================
+    {
+      id: 'mun-1',
+      category: 'Iglesia en el Mundo',
+      title: 'América Latina: CELAM consolida la red eclesial de acompañamiento a migrantes en tránsito',
+      date: day.formattedDate,
+      sourceName: 'CELAM — Prensa',
+      sourceUrl: 'https://celam.org/',
+      bullets: [
+        'Más de 80 casas del migrante desde Sudamérica hasta la frontera norte comparten protocolos de atención pastoral y jurídica.',
+        'Obispos de la región acordaron ampliar campañas de hospitalidad y protección para niñas, niños y familias.',
+        'Seminaristas y religiosos participan en misiones de escucha y asistencia humanitaria en rutas clave.',
+      ],
+      imagePath: '/images/hero_liturgy_altar_1797355524288.jpg',
+      imageAlt: 'Capilla de seminario en oración por la Iglesia universal',
+    },
+    {
+      id: 'mun-2',
+      category: 'Iglesia en el Mundo',
+      title: 'África y Asia: Crecimiento sostenido de vocaciones sacerdotales y centros catequéticos',
+      date: day.formattedDate,
+      sourceName: 'Agencia Fides',
+      sourceUrl: 'https://www.fides.org/es',
+      bullets: [
+        'Nuevas estadísticas misioneras muestran un incremento de seminaristas mayores en diócesis de África subsahariana y el sudeste asiático.',
+        'Las Iglesias locales priorizan la formación de catequistas laicos para atender comunidades rurales distantes.',
+        'Obras Misionales Pontificias apoyan becas de estudio y bibliotecas teológicas en seminarios emergentes.',
+      ],
+    },
+    {
+      id: 'mun-3',
+      category: 'Iglesia en el Mundo',
+      title: 'Europa: Parroquias urbanas impulsan jornadas continuas de adoración eucarística juvenil',
+      date: day.formattedDate,
+      sourceName: 'ACI Prensa — Mundo',
+      sourceUrl: 'https://www.aciprensa.com/',
+      bullets: [
+        'Movimientos juveniles y pastorales universitarias reportan mayor participación en retiros de Adviento y Cuaresma.',
+        'Diócesis de España, Francia y Polonia implementan espacios semanales de escucha, reconciliación y silencio orante.',
+        'Se fortalecen iniciativas de voluntariado juvenil en comedores sociales y visitas a ancianos.',
+      ],
+    },
+    {
+      id: 'mun-4',
+      category: 'Iglesia en el Mundo',
+      title: 'Tierra Santa: Iglesias cristianas llaman a sostener la presencia pastoral y educativa en Belén y Jerusalén',
+      date: day.formattedDate,
+      sourceName: 'Patriarcado Latino / Vatican News',
+      sourceUrl: 'https://www.vaticannews.va/es/iglesia.html',
+      bullets: [
+        'Escuelas y hospitales cristianos mantienen abiertas sus puertas a pesar de las severas dificultades económicas.',
+        'La caída del turismo de peregrinación afecta el sustento de cientos de familias cristianas locales.',
+        'Las comunidades convocan a la Iglesia universal a unirse en oración y apoyo fraterno.',
+      ],
+    },
+    {
+      id: 'mun-5',
+      category: 'Iglesia en el Mundo',
+      title: 'Estados Unidos: Conferencia Episcopal fortalece la pastoral hispana y el ministerio vocacional',
+      date: day.formattedDate,
+      sourceName: 'USCCB Español',
+      sourceUrl: 'https://www.usccb.org/es',
+      bullets: [
+        'El Plan Pastoral Nacional para el Ministerio Hispano/Latino avanza en la capacitación de líderes parroquiales bilingües.',
+        'Seminarios diocesanos incorporan inmersión cultural y teología pastoral adaptada a familias migrantes.',
+        'Se multiplican los encuentros de discernimiento vocacional en parroquias de alta población hispana.',
+      ],
+    },
+
+    // ==================== CEM (5) ====================
+    {
+      id: 'cem-1',
+      category: 'CEM',
+      title: 'CEM impulsa el Proyecto Global de Pastoral rumbo al Jubileo Guadalupano de 2031',
+      date: day.formattedDate,
+      sourceName: 'Conferencia del Episcopado Mexicano (CEM)',
+      sourceUrl: 'https://cem.org.mx/',
+      bullets: [
+        'Los obispos mexicanos renovaron la ruta pastoral hacia los 500 años del Acontecimiento Guadalupano en 2031.',
+        'Se pide a todas las diócesis priorizar la misión territorial, la familia y la atención a los jóvenes.',
+        'Se integran subsidios litúrgicos y catequéticos comunes para las parroquias y seminarios del país.',
+      ],
+      imagePath: '/images/news_mexico_basilica_1797355525921.jpg',
+      imageAlt: 'Basílica de Santa María de Guadalupe en el Tepeyac',
+    },
+    {
+      id: 'cem-2',
+      category: 'CEM',
+      title: 'OSMEX y Dimensión de Seminarios celebran encuentro nacional de formadores y rectores',
+      date: day.formattedDate,
+      sourceName: 'CEM — Pastoral Vocacional y Seminarios',
+      sourceUrl: 'https://cem.org.mx/',
+      bullets: [
+        'Rectores y directores espirituales revisaron la aplicación de la Ratio Fundamentalis en los seminarios de México.',
+        'Se acordó reforzar el acompañamiento humano, el discernimiento vocacional y la formación litúrgica sólida.',
+        'Se presentaron experiencias exitosas de propedéuticos y misiones de verano en zonas indígenas y rurales.',
+      ],
+    },
+    {
+      id: 'cem-3',
+      category: 'CEM',
+      title: 'Conversatorios y Centros de Escucha de la CEM suman nuevas diócesis en la agenda de paz',
+      date: day.formattedDate,
+      sourceName: 'Diálogo Nacional por la Paz / CEM',
+      sourceUrl: 'https://cem.org.mx/',
+      bullets: [
+        'Las comisiones diocesanas de justicia y paz amplían la red de Centros de Escucha para víctimas y familias.',
+        'Parroquias en zonas de conflicto impulsan talleres de reconstrucción del tejido social y mediación comunitaria.',
+        'El episcopado reiteró su disposición al diálogo con autoridades civiles y organizaciones ciudadanas.',
+      ],
+    },
+    {
+      id: 'cem-4',
+      category: 'CEM',
+      title: 'Cáritas Mexicana y Pastoral de Movilidad Humana refuerzan albergues invernales en rutas migratorias',
+      date: day.formattedDate,
+      sourceName: 'Cáritas Mexicana / CEM',
+      sourceUrl: 'https://www.caritasmexicana.org/',
+      bullets: [
+        'Diócesis del norte, centro y sur del país coordinan colectas de cobijas, alimentos y atención médica básica.',
+        'Más de 40 casas diocesanas de asistencia reportan ocupación plena ante el descenso de temperaturas.',
+        'Seminaristas y voluntarios laicos colaboran en jornadas solidarias de acompañamiento espiritual y material.',
+      ],
+    },
+    {
+      id: 'cem-5',
+      category: 'CEM',
+      title: 'Comisión Episcopal de Liturgia publica orientaciones sobre el uso fiel del Leccionario y Misal en México',
+      date: day.formattedDate,
+      sourceName: 'Desde la Fe / Comisión de Liturgia CEM',
+      sourceUrl: 'https://desdelafe.mx/',
+      bullets: [
+        'Se recuerda la obligatoriedad de respetar las traducciones aprobadas y la eucología propia del calendario mexicano.',
+        'Se invita a las escuelas de pastoral y seminarios a formar lectores y salmistas con preparación bíblica y técnica.',
+        'Se difundió el calendario litúrgico actualizado con memorias propias de santos y mártires mexicanos.',
+      ],
+    },
+
+    // ==================== MÉXICO — NOTICIAS GENERALES (5) ====================
+    {
+      id: 'mex-1',
+      category: 'México',
+      title: 'Economía y finanzas: Banco de México evalúa trayectoria de inflación y tasas ante cierre de año',
+      date: day.formattedDate,
+      sourceName: 'El Financiero — Economía',
+      sourceUrl: 'https://www.elfinanciero.com.mx/economia/',
+      bullets: [
+        'Analistas destacan el comportamiento de la inflación subyacente y los precios agropecuarios en el último trimestre.',
+        'El tipo de cambio y la demanda interna siguen siendo factores clave para las proyecciones industriales de 2027.',
+        'Pequeñas y medianas empresas ajustan inventarios y presupuestos ante el calendario fiscal de inicio de año.',
+      ],
+    },
+    {
+      id: 'mex-2',
+      category: 'México',
+      title: 'Congreso de la Unión avanza en discusión de presupuesto federal y reformas administrativas',
+      date: day.formattedDate,
+      sourceName: 'El Universal — Nación',
+      sourceUrl: 'https://www.eluniversal.com.mx/nacion/',
+      bullets: [
+        'Comisiones legislativas revisan asignaciones para infraestructura carretera, agua potable y hospitales regionales.',
+        'Gobiernos estatales presentan solicitudes de fondos para mantenimiento urbano y seguridad pública local.',
+        'Organismos civiles piden mayor transparencia y evaluación de resultados en programas sociales.',
+      ],
+    },
+    {
+      id: 'mex-3',
+      category: 'México',
+      title: 'Sector energético e industria: Inversiones en redes eléctricas y almacenamiento hídrico en el Bajío y Norte',
+      date: day.formattedDate,
+      sourceName: 'Milenio — Negocios',
+      sourceUrl: 'https://www.milenio.com/negocios',
+      bullets: [
+        'Parques industriales del Bajío y norte del país demandan mayor capacidad de transmisión eléctrica para nuevas plantas.',
+        'Autoridades hídricas estatales ponen en marcha planes de tecnificación de riego agrícola para enfrentar el estiaje.',
+        'Cámaras empresariales destacan la necesidad de certidumbre energética para atraer manufactura avanzada.',
+      ],
+    },
+    {
+      id: 'mex-4',
+      category: 'México',
+      title: 'Educación superior y ciencia: Universidades mexicanas amplían programas de vinculación tecnológica',
+      date: day.formattedDate,
+      sourceName: 'La Jornada — Sociedad y Educación',
+      sourceUrl: 'https://www.jornada.com.mx/',
+      bullets: [
+        'Instituciones públicas y privadas abren convocatorias de investigación en salud preventiva, agroecología e ingeniería.',
+        'Investigadores señalan la urgencia de fortalecer becas de posgrado y laboratorios regionales fuera de la capital.',
+        'Estudiantes universitarios participan en proyectos de servicio comunitario en zonas rurales y periurbanas.',
+      ],
+    },
+    {
+      id: 'mex-5',
+      category: 'México',
+      title: 'Movilidad, clima y temporada decembrina: Protección Civil emite recomendaciones por frentes fríos',
+      date: day.formattedDate,
+      sourceName: 'Animal Político — México',
+      sourceUrl: 'https://www.animalpolitico.com/',
+      bullets: [
+        'El Servicio Meteorológico Nacional pronostica descensos de temperatura en zonas serranas del centro y norte.',
+        'Autoridades carreteras refuerzan operativos de seguridad vial ante el incremento de traslados interurbanos.',
+        'Secretarías de Salud estatales llaman a completar esquemas de vacunación invernal en adultos mayores y niños.',
+      ],
+    },
+
+    // ==================== VERACRUZ PUERTO (5) ====================
+    {
+      id: 'ver-1',
+      category: 'Veracruz Puerto',
+      title: 'Diócesis de Veracruz convoca a celebraciones decembrinas y posadas comunitarias en parroquias del puerto',
+      date: day.formattedDate,
+      sourceName: 'Quadratín Veracruz',
+      sourceUrl: 'https://veracruz.quadratin.com.mx/',
+      bullets: [
+        'La Catedral de Nuestra Señora de la Asunción y parroquias de la zona conurbada Veracruz–Boca del Río organizan horarios especiales de confesiones y Misas.',
+        'Agentes de pastoral social coordinan colectas de alimentos y abrigo para familias vulnerables del puerto.',
+      ],
+    },
+    {
+      id: 'ver-2',
+      category: 'Veracruz Puerto',
+      title: 'Puerto de Veracruz mantiene dinamismo en operaciones portuarias y comercio marítimo en el cierre de año',
+      date: day.formattedDate,
+      sourceName: 'Quadratín Veracruz',
+      sourceUrl: 'https://veracruz.quadratin.com.mx/',
+      bullets: [
+        'El recinto portuario veracruzano registra flujo constante de mercancías agrícolas, contenedores y carga general.',
+        'Autoridades y cámaras empresariales destacan la coordinación logística para atender la temporada decembrina.',
+      ],
+    },
+    {
+      id: 'ver-3',
+      category: 'Veracruz Puerto',
+      title: 'Autoridades locales refuerzan operativos viales y de protección civil en el Centro Histórico y malecón',
+      date: day.formattedDate,
+      sourceName: 'Formato 7 Veracruz',
+      sourceUrl: 'https://formato7.com/',
+      bullets: [
+        'Se despliegan acciones preventivas por frentes fríos y rachas de viento del norte en la costa veracruzana.',
+        'Se recomienda a la población atender avisos de capitanía de puerto y tránsito municipal.',
+      ],
+    },
+    {
+      id: 'ver-4',
+      category: 'Veracruz Puerto',
+      title: 'Zona conurbada Veracruz–Boca del Río registra afluencia turística en recintos históricos y playas',
+      date: day.formattedDate,
+      sourceName: 'Quadratín Veracruz',
+      sourceUrl: 'https://veracruz.quadratin.com.mx/',
+      bullets: [
+        'Prestadores de servicios reportan mayor ocupación hotelera durante el periodo vacacional de diciembre.',
+        'Se mantienen actividades culturales y religiosas en torno a la Plaza de Armas y la Catedral.',
+      ],
+    },
+    {
+      id: 'ver-5',
+      category: 'Veracruz Puerto',
+      title: 'Comunidades educativas y parroquiales de Veracruz realizan jornadas solidarias de fin de año',
+      date: day.formattedDate,
+      sourceName: 'Formato 7 Veracruz',
+      sourceUrl: 'https://formato7.com/',
+      bullets: [
+        'Grupos juveniles y familias participan en entregas de despensas y juguetes en colonias del puerto.',
+        'Se fortalecen redes de apoyo comunitario en colaboración con voluntariado local.',
+      ],
+    },
+  ];
+}

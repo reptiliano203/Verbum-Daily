@@ -1,0 +1,6 @@
+{
+  "name": "Seminarista al Día",
+  "description": "Portal litúrgico, patrístico y pastoral para seminaristas: Liturgia de las Horas, Lecturas y Eucología de la CEM, reflexiones, jaculatorias, santoral, moniciones adaptables y noticias eclesiales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
