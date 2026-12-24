@@ -7,6 +7,7 @@ import {
   buildEuchologyForDay,
   buildHourPreparation,
   formatIsoDate,
+  getCanonicalHourForTime,
   orderJaculatoriasByTime,
   selectSacredArtworkForDay,
 } from './lib/liturgyEngine';
@@ -105,8 +106,12 @@ export default function App() {
   const bundle = useMemo(() => buildDailyLiturgyBundle(selectedDate), [selectedDate]);
 
   const [selectedRank, setSelectedRank] = useState<CelebrationRank>(bundle.day.defaultRank);
-  const [selectedHour, setSelectedHour] = useState<CanonicalHour>('laudes');
-  const [selectedSubHour, setSelectedSubHour] = useState<IntermediaSubHour>('sexta');
+  const [selectedHour, setSelectedHour] = useState<CanonicalHour>(
+    () => getCanonicalHourForTime().hour
+  );
+  const [selectedSubHour, setSelectedSubHour] = useState<IntermediaSubHour>(
+    () => getCanonicalHourForTime().subHour
+  );
   const [liturgySourceId, setLiturgySourceId] = useState<LiturgySourceId>('github');
   const [liveLiturgyHour, setLiveLiturgyHour] = useState<LiveLiturgyHourResponse | null>(null);
   const [liturgySyncLoading, setLiturgySyncLoading] = useState(false);

@@ -11,6 +11,7 @@ import {
   extractJaculatoriasFromEuchology,
   formatIsoDate,
   formatPreparationAsText,
+  getCanonicalHourForTime,
   getJaculatoriaMomentForHour,
   orderJaculatoriasByTime,
 } from './liturgyEngine';
@@ -119,6 +120,25 @@ test('extractJaculatoriasFromEuchology returns four moment-tagged prayers', () =
 
   const night = new Date(2026, 11, 23, 21, 30, 0);
   assert.equal(orderJaculatoriasByTime(jaculatorias, night)[0].moment, 'Noche');
+});
+
+test('getCanonicalHourForTime maps local hours to the corresponding canonical hour', () => {
+  assert.equal(getCanonicalHourForTime(new Date(2026, 11, 23, 2, 0)).hour, 'oficio');
+  assert.equal(getCanonicalHourForTime(new Date(2026, 11, 23, 6, 30)).hour, 'laudes');
+  assert.deepEqual(getCanonicalHourForTime(new Date(2026, 11, 23, 9, 45)), {
+    hour: 'intermedia',
+    subHour: 'tercia',
+  });
+  assert.deepEqual(getCanonicalHourForTime(new Date(2026, 11, 23, 12, 15)), {
+    hour: 'intermedia',
+    subHour: 'sexta',
+  });
+  assert.deepEqual(getCanonicalHourForTime(new Date(2026, 11, 23, 15, 0)), {
+    hour: 'intermedia',
+    subHour: 'nona',
+  });
+  assert.equal(getCanonicalHourForTime(new Date(2026, 11, 23, 18, 30)).hour, 'visperas');
+  assert.equal(getCanonicalHourForTime(new Date(2026, 11, 23, 22, 0)).hour, 'completas');
 });
 
 test('adaptMonicionesLocally adapts to aniversario sacerdotal and custom context', () => {

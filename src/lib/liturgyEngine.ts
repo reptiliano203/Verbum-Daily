@@ -690,6 +690,20 @@ export function orderJaculatoriasByTime(
   ];
 }
 
+export function getCanonicalHourForTime(now: Date = new Date()): {
+  hour: CanonicalHour;
+  subHour: 'tercia' | 'sexta' | 'nona';
+} {
+  const h = now.getHours();
+  if (h >= 0 && h < 5) return { hour: 'oficio', subHour: 'tercia' };
+  if (h >= 5 && h < 9) return { hour: 'laudes', subHour: 'tercia' };
+  if (h >= 9 && h < 11) return { hour: 'intermedia', subHour: 'tercia' };
+  if (h >= 11 && h < 14) return { hour: 'intermedia', subHour: 'sexta' };
+  if (h >= 14 && h < 17) return { hour: 'intermedia', subHour: 'nona' };
+  if (h >= 17 && h < 21) return { hour: 'visperas', subHour: 'nona' };
+  return { hour: 'completas', subHour: 'nona' };
+}
+
 export function buildDailySantoral(day: LiturgicalDayInfo): SaintEntry[] {
   const mmdd = day.date.slice(5);
 

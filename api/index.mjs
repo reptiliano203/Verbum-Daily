@@ -1,5 +1,6 @@
 // server/apiApp.ts
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import express from "express";
 import { GoogleGenAI } from "@google/genai";
 import { PDFDocument } from "pdf-lib";
@@ -5110,8 +5111,12 @@ function extractUrlCitations(interaction) {
         if (block.type === "text") {
           for (const ann of block.annotations ?? []) {
             if (ann.type === "url_citation" && ann.url && !seen.has(ann.url)) {
-              seen.add(ann.url);
-              citations.push({ url: ann.url, title: ann.title });
+              const safeUrl = sanitizeHttpUrl(ann.url, "");
+              if (safeUrl && !seen.has(safeUrl)) {
+                seen.add(ann.url);
+                seen.add(safeUrl);
+                citations.push({ url: safeUrl, title: ann.title });
+              }
             }
           }
         }
@@ -5249,49 +5254,104 @@ function boundedCacheSet(map, key, value, maxEntries) {
   }
   map.set(key, value);
 }
+var MAX_RATE_LIMIT_BUCKETS = 500;
+function createRateLimiter(maxRequests, windowMs) {
+  const buckets = /* @__PURE__ */ new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const rawIp = req.ip || req.socket?.remoteAddress || "unknown";
+    const key = rawIp.slice(0, 64);
+    const existing = buckets.get(key);
+    if (!existing || existing.resetAt <= now) {
+      boundedCacheSet(buckets, key, { count: 1, resetAt: now + windowMs }, MAX_RATE_LIMIT_BUCKETS);
+      next();
+      return;
+    }
+    if (existing.count >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1e3));
+      res.setHeader("Retry-After", String(retryAfterSec));
+      res.status(429).json({
+        error: "Demasiadas solicitudes seguidas. Intenta de nuevo en unos segundos."
+      });
+      return;
+    }
+    existing.count += 1;
+    next();
+  };
+}
+function getSafeRequestId(req) {
+  const incoming = req.header("x-request-id");
+  if (incoming && /^[a-zA-Z0-9_-]{8,64}$/.test(incoming)) {
+    return incoming;
+  }
+  return randomUUID();
+}
+var ALLOWED_PROXY_IMAGE_MIMES = /* @__PURE__ */ new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/avif"
+]);
 async function fetchSafeLiturgiaPapalPdfBuffer(safePdfUrl, maxBytes, timeoutMs) {
   const headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     Accept: "application/pdf,*/*;q=0.8"
   };
-  let targetUrl = safePdfUrl;
-  let upstream = null;
-  for (let hop = 0; hop <= 2; hop++) {
-    upstream = await fetch(targetUrl, {
-      headers,
-      redirect: "manual",
-      signal: AbortSignal.timeout(timeoutMs)
-    });
-    if (upstream.status >= 300 && upstream.status < 400) {
-      if (hop === 2) return { ok: false, reason: "redirect" };
-      const loc = upstream.headers.get("location");
-      if (!loc) return { ok: false, reason: "redirect" };
-      let resolved;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let targetUrl = safePdfUrl;
+    let upstream = null;
+    let networkFailed = false;
+    for (let hop = 0; hop <= 2; hop++) {
       try {
-        resolved = new URL(loc, targetUrl).toString();
+        upstream = await fetch(targetUrl, {
+          headers,
+          redirect: "manual",
+          signal: AbortSignal.timeout(timeoutMs)
+        });
       } catch {
-        return { ok: false, reason: "redirect" };
+        networkFailed = true;
+        break;
       }
-      const nextSafe = isSafeLiturgiaPapalPdfUrl(resolved);
-      if (!nextSafe) return { ok: false, reason: "redirect" };
-      targetUrl = nextSafe;
-      continue;
+      if (upstream.status >= 300 && upstream.status < 400) {
+        if (hop === 2) return { ok: false, reason: "redirect" };
+        const loc = upstream.headers.get("location");
+        if (!loc) return { ok: false, reason: "redirect" };
+        let resolved;
+        try {
+          resolved = new URL(loc, targetUrl).toString();
+        } catch {
+          return { ok: false, reason: "redirect" };
+        }
+        const nextSafe = isSafeLiturgiaPapalPdfUrl(resolved);
+        if (!nextSafe) return { ok: false, reason: "redirect" };
+        targetUrl = nextSafe;
+        continue;
+      }
+      break;
     }
-    break;
+    if (networkFailed || upstream && upstream.status >= 500) {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 250));
+        continue;
+      }
+      return { ok: false, reason: "upstream" };
+    }
+    if (!upstream || !upstream.ok) {
+      return { ok: false, reason: "upstream" };
+    }
+    const buffer = await readLimitedBuffer(upstream, maxBytes);
+    if (!buffer) {
+      return { ok: false, reason: "too_large" };
+    }
+    const hasPdfMagic = buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+    if (!hasPdfMagic) {
+      return { ok: false, reason: "invalid" };
+    }
+    return { ok: true, buffer };
   }
-  if (!upstream || !upstream.ok) {
-    return { ok: false, reason: "upstream" };
-  }
-  const contentType = (upstream.headers.get("content-type") || "").toLowerCase();
-  const buffer = await readLimitedBuffer(upstream, maxBytes);
-  if (!buffer) {
-    return { ok: false, reason: "too_large" };
-  }
-  const hasPdfMagic = buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-";
-  if (!hasPdfMagic && !contentType.includes("application/pdf")) {
-    return { ok: false, reason: "invalid" };
-  }
-  return { ok: true, buffer };
+  return { ok: false, reason: "upstream" };
 }
 function buildSacredSearchThemes(date, season, celebrationTitle, weekdayName) {
   const lowerTitle = celebrationTitle.toLowerCase();
@@ -5603,39 +5663,51 @@ async function fetchSaintWikimediaPortrait(saintName) {
   }
 }
 async function fetchSafePageHtml(url, timeoutMs = 5500) {
-  let targetUrl = toSafePublicUrl(url);
-  if (!targetUrl) return { ok: false, finalUrl: url, html: "" };
-  try {
-    const headers = {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
-    };
-    let resp = null;
-    for (let hop = 0; hop <= 2; hop++) {
-      resp = await fetch(targetUrl, {
-        headers,
-        redirect: "manual",
-        signal: AbortSignal.timeout(timeoutMs)
-      });
-      if (resp.status >= 300 && resp.status < 400) {
-        if (hop === 2) return { ok: false, finalUrl: targetUrl, html: "" };
-        const loc = resp.headers.get("location");
-        if (!loc) return { ok: false, finalUrl: targetUrl, html: "" };
-        const nextUrl = toSafePublicUrl(new URL(loc, targetUrl).toString());
-        if (!nextUrl) return { ok: false, finalUrl: targetUrl, html: "" };
-        targetUrl = nextUrl;
+  const safeInitial = toSafePublicUrl(url);
+  if (!safeInitial) return { ok: false, finalUrl: url, html: "" };
+  const headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let targetUrl = safeInitial;
+    try {
+      let resp = null;
+      for (let hop = 0; hop <= 2; hop++) {
+        resp = await fetch(targetUrl, {
+          headers,
+          redirect: "manual",
+          signal: AbortSignal.timeout(timeoutMs)
+        });
+        if (resp.status >= 300 && resp.status < 400) {
+          if (hop === 2) return { ok: false, finalUrl: targetUrl, html: "" };
+          const loc = resp.headers.get("location");
+          if (!loc) return { ok: false, finalUrl: targetUrl, html: "" };
+          const nextUrl = toSafePublicUrl(new URL(loc, targetUrl).toString());
+          if (!nextUrl) return { ok: false, finalUrl: targetUrl, html: "" };
+          targetUrl = nextUrl;
+          continue;
+        }
+        break;
+      }
+      if (resp && resp.status >= 500 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 200));
         continue;
       }
-      break;
+      if (!resp || !resp.ok) return { ok: false, finalUrl: targetUrl, html: "" };
+      const buf = await readLimitedBuffer(resp, MAX_HTML_BYTES);
+      if (!buf) return { ok: false, finalUrl: targetUrl, html: "" };
+      return { ok: true, finalUrl: targetUrl, html: buf.toString("utf8") };
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 200));
+        continue;
+      }
+      return { ok: false, finalUrl: url, html: "" };
     }
-    if (!resp || !resp.ok) return { ok: false, finalUrl: targetUrl, html: "" };
-    const buf = await readLimitedBuffer(resp, MAX_HTML_BYTES);
-    if (!buf) return { ok: false, finalUrl: targetUrl, html: "" };
-    return { ok: true, finalUrl: targetUrl, html: buf.toString("utf8") };
-  } catch {
-    return { ok: false, finalUrl: url, html: "" };
   }
+  return { ok: false, finalUrl: url, html: "" };
 }
 function translateCommonMuseumTermsToSpanish(text) {
   return text.replace(/\bto the Virgin and Child\b/gi, "a la Virgen con el Ni\xF1o").replace(/\bwith the Virgin and Child\b/gi, "con la Virgen y el Ni\xF1o").replace(/\bSaints Presenting a Devout Woman\b/gi, "Santos presentando a una mujer devota").replace(/\bOil on canvas\b/gi, "\xD3leo sobre lienzo").replace(/\bOil on panel\b/gi, "\xD3leo sobre tabla").replace(/\bOil on wood(?: panel)?\b/gi, "\xD3leo sobre tabla").replace(/\bTempera and gold on wood panel\b/gi, "Temple y oro sobre tabla").replace(/\bTempera on panel\b/gi, "Temple sobre tabla").replace(/\bTempera on wood\b/gi, "Temple sobre madera").replace(/\bFresco\b/gi, "Pintura al fresco").replace(/\bPainting\b/gi, "Pintura sacra").replace(/\bVirgin and Child with Angels\b/gi, "La Virgen con el Ni\xF1o y \xE1ngeles").replace(/\bVirgin and Child with Saints\b/gi, "La Virgen con el Ni\xF1o y santos").replace(/\bVirgin and Child\b/gi, "La Virgen con el Ni\xF1o").replace(/\bThe Annunciation\b/gi, "La Anunciaci\xF3n").replace(/\bThe Crucifixion\b/gi, "La Crucifixi\xF3n").replace(/\bThe Resurrection\b/gi, "La Resurrecci\xF3n").replace(/\bThe Nativity\b/gi, "La Natividad").replace(/\bThe Holy Family\b/gi, "La Sagrada Familia").replace(/\bThe Last Supper\b/gi, "La \xDAltima Cena");
@@ -5643,30 +5715,65 @@ function translateCommonMuseumTermsToSpanish(text) {
 function createApiApp() {
   const app2 = express();
   app2.disable("x-powered-by");
+  app2.set("trust proxy", 1);
   app2.use(express.json({ limit: "512kb" }));
-  app2.use((_req, res, next) => {
+  app2.use((req, res, next) => {
+    const startMs = Date.now();
+    const requestId = getSafeRequestId(req);
+    res.setHeader("X-Request-Id", requestId);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    const origWriteHead = res.writeHead.bind(res);
+    res.writeHead = ((...args) => {
+      if (!res.headersSent) {
+        const dur = Math.max(0, Date.now() - startMs);
+        res.setHeader("Server-Timing", `app;dur=${dur}`);
+      }
+      return origWriteHead(...args);
+    });
     next();
   });
+  const apiGeneralLimiter = createRateLimiter(120, 6e4);
+  const aiRouteLimiter = createRateLimiter(25, 6e4);
+  const proxyRouteLimiter = createRateLimiter(60, 6e4);
   let newsCache = null;
   const readingsCache = /* @__PURE__ */ new Map();
   const liturgyHourCache = /* @__PURE__ */ new Map();
   const santoralCache = /* @__PURE__ */ new Map();
+  const angelusCache = /* @__PURE__ */ new Map();
+  const artworkCache = /* @__PURE__ */ new Map();
+  const inFlightReadings = /* @__PURE__ */ new Map();
+  const inFlightLiturgy = /* @__PURE__ */ new Map();
+  const inFlightSantoral = /* @__PURE__ */ new Map();
+  function createDeferred() {
+    let resolve;
+    const promise = new Promise((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  }
   const READINGS_CACHE_TTL_MS = 30 * 60 * 1e3;
   const LITURGY_CACHE_TTL_MS = 60 * 60 * 1e3;
   const SANTORAL_CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
+  const ANGELUS_CACHE_TTL_MS = 45 * 60 * 1e3;
+  const ARTWORK_CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
   const router = express.Router();
+  router.use(apiGeneralLimiter);
+  router.use((_req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    next();
+  });
   router.get("/health", (_req, res) => {
     res.json({
       ok: true,
       status: "ok",
       hasGeminiKey: Boolean(getAiClient()),
+      uptimeSec: Math.floor(process.uptime()),
       timestamp: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  router.post("/liturgy/ground", async (req, res) => {
+  router.post("/liturgy/ground", aiRouteLimiter, async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
       res.status(503).json({
@@ -5732,9 +5839,32 @@ function createApiApp() {
     if (!forceRefresh) {
       const cached = liturgyHourCache.get(liturgyCacheKey);
       if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
         res.json(cached.payload);
         return;
       }
+    }
+    res.setHeader("X-Cache", forceRefresh ? "BYPASS" : "MISS");
+    if (!forceRefresh) {
+      const existing = inFlightLiturgy.get(liturgyCacheKey);
+      if (existing) {
+        const shared = await existing;
+        res.setHeader("X-Cache", "COALESCED");
+        res.status(shared.status).json(shared.payload);
+        return;
+      }
+    }
+    const liturgyDeferred = createDeferred();
+    let liturgySettled = false;
+    const settleLiturgy = (status, payload) => {
+      if (!liturgySettled) {
+        liturgySettled = true;
+        inFlightLiturgy.delete(liturgyCacheKey);
+        liturgyDeferred.resolve({ status, payload });
+      }
+    };
+    if (!forceRefresh) {
+      boundedCacheSet(inFlightLiturgy, liturgyCacheKey, liturgyDeferred.promise, 120);
     }
     const sendLiturgyJson = (payload) => {
       boundedCacheSet(
@@ -5743,6 +5873,7 @@ function createApiApp() {
         { expiresAt: Date.now() + LITURGY_CACHE_TTL_MS, payload },
         150
       );
+      settleLiturgy(200, payload);
       res.json(payload);
     };
     const ddNum = parsedDate.dd;
@@ -5862,12 +5993,18 @@ function createApiApp() {
         });
         return;
       }
-      res.status(404).json({
+      const notFoundBody = {
         error: "El portal de la USCCB no publica directamente el texto completo diario; consulta el enlace oficial."
-      });
+      };
+      settleLiturgy(404, notFoundBody);
+      res.status(404).json(notFoundBody);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Error al sincronizar la Liturgia de las Horas.";
-      res.status(502).json({ error: message });
+      const errBody = { error: message };
+      settleLiturgy(502, errBody);
+      res.status(502).json(errBody);
+    } finally {
+      settleLiturgy(502, { error: "Error al sincronizar la Liturgia de las Horas." });
     }
   });
   router.post("/readings/live", async (req, res) => {
@@ -5884,9 +6021,32 @@ function createApiApp() {
     if (!forceRefresh) {
       const cached = readingsCache.get(readingsCacheKey);
       if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
         res.json(cached.payload);
         return;
       }
+    }
+    res.setHeader("X-Cache", forceRefresh ? "BYPASS" : "MISS");
+    if (!forceRefresh) {
+      const existing = inFlightReadings.get(readingsCacheKey);
+      if (existing) {
+        const shared = await existing;
+        res.setHeader("X-Cache", "COALESCED");
+        res.status(shared.status).json(shared.payload);
+        return;
+      }
+    }
+    const readingsDeferred = createDeferred();
+    let readingsSettled = false;
+    const settleReadings = (status, payload) => {
+      if (!readingsSettled) {
+        readingsSettled = true;
+        inFlightReadings.delete(readingsCacheKey);
+        readingsDeferred.resolve({ status, payload });
+      }
+    };
+    if (!forceRefresh) {
+      boundedCacheSet(inFlightReadings, readingsCacheKey, readingsDeferred.promise, 120);
     }
     const sendReadingsJson = (payload) => {
       boundedCacheSet(
@@ -5895,6 +6055,7 @@ function createApiApp() {
         { expiresAt: Date.now() + READINGS_CACHE_TTL_MS, payload },
         120
       );
+      settleReadings(200, payload);
       res.json(payload);
     };
     const normalizeBookChapter = (cite) => {
@@ -6139,13 +6300,19 @@ function createApiApp() {
         });
         return;
       }
-      res.status(404).json({ error: "No se encontraron lecturas en Vatican News para esa fecha." });
+      const notFoundBody = { error: "No se encontraron lecturas en Vatican News para esa fecha." };
+      settleReadings(404, notFoundBody);
+      res.status(404).json(notFoundBody);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Error al sincronizar lecturas en directo.";
-      res.status(502).json({ error: message });
+      const errBody = { error: message };
+      settleReadings(502, errBody);
+      res.status(502).json(errBody);
+    } finally {
+      settleReadings(502, { error: "Error al sincronizar lecturas en directo." });
     }
   });
-  router.post("/readings/source", async (req, res) => {
+  router.post("/readings/source", aiRouteLimiter, async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
       res.status(503).json({
@@ -6193,7 +6360,7 @@ function createApiApp() {
       res.status(502).json({ error: "Error al consultar la fuente de lecturas." });
     }
   });
-  router.post("/moniciones/adapt", async (req, res) => {
+  router.post("/moniciones/adapt", aiRouteLimiter, async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
       res.status(503).json({
@@ -6249,7 +6416,7 @@ function createApiApp() {
         return;
       }
       const parsed = safeParseJson(interaction.output_text);
-      if (!parsed) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         res.status(502).json({ error: "La respuesta del modelo no tuvo el formato esperado." });
         return;
       }
@@ -6259,7 +6426,7 @@ function createApiApp() {
       res.status(502).json({ error: "Error al adaptar moniciones." });
     }
   });
-  router.post("/reflections", async (req, res) => {
+  router.post("/reflections", aiRouteLimiter, async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
       res.status(503).json({
@@ -6349,11 +6516,14 @@ ${readingExcerpts}` : "",
     }
   });
   router.post("/news", async (req, res) => {
-    const { date, force } = req.body ?? {};
+    const date = safeString(req.body?.date, 20);
+    const force = req.body?.force === true;
     if (!force && newsCache && newsCache.expiresAt > Date.now()) {
+      res.setHeader("X-Cache", "HIT");
       res.json(newsCache.payload);
       return;
     }
+    res.setHeader("X-Cache", force ? "BYPASS" : "MISS");
     const enrichImagesFromOg = async (items) => {
       const needImage = items.map((item, idx) => ({ item, idx })).filter(({ item }) => !item.imagePath && !/news\.google\.com/i.test(item.sourceUrl)).slice(0, 14);
       await Promise.all(
@@ -6665,7 +6835,18 @@ ${readingExcerpts}` : "",
     const rawDate = parsedDate?.iso ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     const yyyy = parsedDate?.yyyy ?? (/* @__PURE__ */ new Date()).getFullYear();
     const season = safeString(req.body?.season, 80);
+    const forceAngelus = req.body?.force === true;
     const isEaster = season === "Pascua" || season === "Tiempo Pascual";
+    const angelusCacheKey = `${rawDate}|${isEaster ? "p" : "o"}`;
+    if (!forceAngelus) {
+      const cached = angelusCache.get(angelusCacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
+        res.json(cached.payload);
+        return;
+      }
+    }
+    res.setHeader("X-Cache", forceAngelus ? "BYPASS" : "MISS");
     try {
       const targetCompact = rawDate.replace(/-/g, "");
       const useLeoXiv = rawDate >= "2025-05-08" || yyyy >= 2026;
@@ -6742,12 +6923,19 @@ ${readingExcerpts}` : "",
         );
         const validEntries = docResults.filter((e) => Boolean(e));
         if (validEntries.length > 0) {
-          res.json({
+          const payload = {
             entries: validEntries,
             citations: validEntries.map((e) => ({ url: e.sourceUrl, title: e.title })),
             requestedDate: rawDate,
             isExactDateMatch: Boolean(validEntries[0]?.isExactDateMatch)
-          });
+          };
+          boundedCacheSet(
+            angelusCache,
+            angelusCacheKey,
+            { expiresAt: Date.now() + ANGELUS_CACHE_TTL_MS, payload },
+            60
+          );
+          res.json(payload);
           return;
         }
       }
@@ -6814,7 +7002,7 @@ ${readingExcerpts}` : "",
       res.status(502).json({ error: "Error al consultar el \xC1ngelus en vivo." });
     }
   });
-  router.get("/artwork/image", async (req, res) => {
+  router.get("/artwork/image", proxyRouteLimiter, async (req, res) => {
     const rawUrl = typeof req.query.url === "string" ? req.query.url : "";
     let parsed;
     try {
@@ -6853,8 +7041,8 @@ ${readingExcerpts}` : "",
           signal: AbortSignal.timeout(8e3)
         });
       }
-      const contentType = upstream.headers.get("content-type") || "";
-      if (!upstream.ok || !contentType.startsWith("image/")) {
+      const contentType = (upstream.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!upstream.ok || !ALLOWED_PROXY_IMAGE_MIMES.has(contentType)) {
         res.status(502).send("No se pudo cargar la imagen del museo");
         return;
       }
@@ -6883,6 +7071,17 @@ ${readingExcerpts}` : "",
     const weekdayName = safeString(req.body?.weekdayName, 30);
     const rawOffset = Number(req.body?.offset ?? 0);
     const numericOffset = Number.isFinite(rawOffset) ? Math.min(500, Math.max(0, Math.floor(rawOffset))) : 0;
+    const forceArtwork = req.body?.force === true;
+    const artworkCacheKey = `${date}|${numericOffset}|${season}`;
+    if (!forceArtwork) {
+      const cached = artworkCache.get(artworkCacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
+        res.json(cached.payload);
+        return;
+      }
+    }
+    res.setHeader("X-Cache", forceArtwork ? "BYPASS" : "MISS");
     const dateSeed = date.split("").reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 0);
     const themes = buildSacredSearchThemes(date, season, celebrationTitle, weekdayName);
     const activeTheme = themes[(dateSeed + numericOffset) % themes.length];
@@ -6968,7 +7167,7 @@ ${readingExcerpts}` : "",
           );
           const enriched = interaction ? safeParseJson(interaction.output_text) : null;
           if (enriched?.title) {
-            res.json({
+            const payload2 = {
               artwork: {
                 id: `${chosen.id}-${date}-${numericOffset}`,
                 imagePath: chosen.imageUrl,
@@ -6982,7 +7181,14 @@ ${readingExcerpts}` : "",
                 iconography: enriched.iconography || chosen.description,
                 liturgicalMeaning: enriched.liturgicalMeaning || `Contemplaci\xF3n est\xE9tica al servicio de la oraci\xF3n de ${celebrationTitle || season}.`
               }
-            });
+            };
+            boundedCacheSet(
+              artworkCache,
+              artworkCacheKey,
+              { expiresAt: Date.now() + ARTWORK_CACHE_TTL_MS, payload: payload2 },
+              120
+            );
+            res.json(payload2);
             return;
           }
         } catch {
@@ -6990,7 +7196,7 @@ ${readingExcerpts}` : "",
       }
       const fallbackTitleEs = translateCommonMuseumTermsToSpanish(chosen.title);
       const fallbackMediumEs = translateCommonMuseumTermsToSpanish(chosen.medium);
-      res.json({
+      const payload = {
         artwork: {
           id: `${chosen.id}-${date}-${numericOffset}`,
           imagePath: chosen.imageUrl,
@@ -7004,7 +7210,14 @@ ${readingExcerpts}` : "",
           iconography: `Obra sagrada conservada en ${chosen.museum} (${chosen.year}).`,
           liturgicalMeaning: `Obra sagrada consultada en ${chosen.museum} para iluminar la contemplaci\xF3n de ${celebrationTitle || season}.`
         }
-      });
+      };
+      boundedCacheSet(
+        artworkCache,
+        artworkCacheKey,
+        { expiresAt: Date.now() + ARTWORK_CACHE_TTL_MS, payload },
+        120
+      );
+      res.json(payload);
     } catch (err) {
       console.error("[api/artwork]", err instanceof Error ? err.message : err);
       res.status(502).json({ error: "Error al consultar acervos de museos." });
@@ -7021,9 +7234,30 @@ ${readingExcerpts}` : "",
     if (!forceRefresh) {
       const cached = santoralCache.get(rawDate);
       if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
         res.json(cached.payload);
         return;
       }
+      const existing = inFlightSantoral.get(rawDate);
+      if (existing) {
+        const shared = await existing;
+        res.setHeader("X-Cache", "COALESCED");
+        res.status(shared.status).json(shared.payload);
+        return;
+      }
+    }
+    res.setHeader("X-Cache", forceRefresh ? "BYPASS" : "MISS");
+    const santoralDeferred = createDeferred();
+    let santoralSettled = false;
+    const settleSantoral = (status, payload) => {
+      if (!santoralSettled) {
+        santoralSettled = true;
+        inFlightSantoral.delete(rawDate);
+        santoralDeferred.resolve({ status, payload });
+      }
+    };
+    if (!forceRefresh) {
+      boundedCacheSet(inFlightSantoral, rawDate, santoralDeferred.promise, 60);
     }
     const yyyy = parsedDate.yyyyStr;
     const mm = parsedDate.mmStr;
@@ -7151,10 +7385,15 @@ ${readingExcerpts}` : "",
           60
         );
       }
+      settleSantoral(200, payload);
       res.json(payload);
     } catch (err) {
       console.error("[api/santoral]", err instanceof Error ? err.message : err);
-      res.status(502).json({ error: "Error al consultar el santoral del d\xEDa." });
+      const errBody = { error: "Error al consultar el santoral del d\xEDa." };
+      settleSantoral(502, errBody);
+      res.status(502).json(errBody);
+    } finally {
+      settleSantoral(502, { error: "Error al consultar el santoral del d\xEDa." });
     }
   });
   const RITUAL_CATEGORY_SOURCES = [
@@ -7237,9 +7476,11 @@ ${readingExcerpts}` : "",
     try {
       const cached = ritualDetailCache.get(safeUrl);
       if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader("X-Cache", "HIT");
         res.json({ ritual: cached.detail });
         return;
       }
+      res.setHeader("X-Cache", "MISS");
       const page = await fetchSafePageHtml(safeUrl, 8e3);
       if (page.ok) {
         const detail = parseLiturgiaPapalRitualArticle(page.html, safeUrl, category);
@@ -7282,7 +7523,7 @@ ${readingExcerpts}` : "",
       res.status(502).json({ error: "Error al leer el ritual desde liturgiapapal.org." });
     }
   });
-  router.get("/rituales/pdf", async (req, res) => {
+  router.get("/rituales/pdf", proxyRouteLimiter, async (req, res) => {
     const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
     const safePdfUrl = isSafeLiturgiaPapalPdfUrl(rawUrl);
     if (!safePdfUrl) {
@@ -7325,7 +7566,7 @@ ${readingExcerpts}` : "",
       });
     }
   });
-  router.get("/rituales/pdf-bundle", async (req, res) => {
+  router.get("/rituales/pdf-bundle", proxyRouteLimiter, async (req, res) => {
     const rawUrls = typeof req.query.urls === "string" ? req.query.urls.trim() : "";
     const rawList = rawUrls.split(",").map((u) => u.trim()).filter(Boolean).slice(0, 10);
     const safeUrls = [];
